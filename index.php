@@ -12,6 +12,6 @@ $versionPhp = PHP_VERSION;
 
 <p>Ce projet vise à permettre à des personnes de jouer aux échecs contre l'ordinateur. Ce qui fait ce projet intéressant est sa capacité à calculer le ELO d'un joueur selon ses performances sans avoir a jouer contre une person réelle.</p>
 
-<a href="login.php">Login</a>
-<a href="leaderboard.php">Leaderboard</a>
-<a href="profile.php">Profile</a>
+<a href="Vues/login.php">Login</a>
+<a href="Vues/leaderboard.php">Leaderboard</a>
+<a href="Vues/profile.php">Profile</a>
