@@ -5,19 +5,19 @@ SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;
 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION';
 
 -- -----------------------------------------------------
--- Schema chess_tournament
+-- Schema chess
 -- -----------------------------------------------------
 
 -- -----------------------------------------------------
--- Schema chess_tournament
+-- Schema chess
 -- -----------------------------------------------------
-CREATE SCHEMA IF NOT EXISTS `chess_tournament` DEFAULT CHARACTER SET utf8 ;
-USE `chess_tournament` ;
+CREATE SCHEMA IF NOT EXISTS `chess` DEFAULT CHARACTER SET utf8 ;
+USE `chess` ;
 
 -- -----------------------------------------------------
--- Table `chess_tournament`.`joueurs`
+-- Table `chess`.`joueurs`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `chess_tournament`.`joueurs` (
+CREATE TABLE IF NOT EXISTS `chess`.`joueurs` (
   `user_id` INT NOT NULL AUTO_INCREMENT COMMENT 'PK',
   `username` VARCHAR(50) NOT NULL,
   `email` VARCHAR(100) NOT NULL,
@@ -32,9 +32,9 @@ ENGINE = InnoDB;
 
 
 -- -----------------------------------------------------
--- Table `chess_tournament`.`jeux`
+-- Table `chess`.`jeux`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `chess_tournament`.`jeux` (
+CREATE TABLE IF NOT EXISTS `chess`.`jeux` (
   `game_id` INT NOT NULL AUTO_INCREMENT COMMENT 'PK',
   `fen` TEXT NULL COMMENT 'PGN',
   `started_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -46,21 +46,21 @@ CREATE TABLE IF NOT EXISTS `chess_tournament`.`jeux` (
   INDEX `fk_games_joueurs1_idx` (`joueur_blanc_id` ASC) VISIBLE,
   CONSTRAINT `fk_games_joueurs`
     FOREIGN KEY (`joueur_noir_id`)
-    REFERENCES `chess_tournament`.`joueurs` (`user_id`)
+    REFERENCES `chess`.`joueurs` (`user_id`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION,
   CONSTRAINT `fk_games_joueurs1`
     FOREIGN KEY (`joueur_blanc_id`)
-    REFERENCES `chess_tournament`.`joueurs` (`user_id`)
+    REFERENCES `chess`.`joueurs` (`user_id`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
 ENGINE = InnoDB;
 
 
 -- -----------------------------------------------------
--- Table `chess_tournament`.`historique_elo`
+-- Table `chess`.`historique_elo`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `chess_tournament`.`historique_elo` (
+CREATE TABLE IF NOT EXISTS `chess`.`historique_elo` (
   `idhistorique_elo` INT NOT NULL AUTO_INCREMENT,
   `joueur_id` INT NOT NULL COMMENT 'FK joueurs',
   `elo_avant` SMALLINT NOT NULL COMMENT 'ELO avant la partie',
@@ -72,21 +72,21 @@ CREATE TABLE IF NOT EXISTS `chess_tournament`.`historique_elo` (
   INDEX `fk_historique_jeux_idx` (`game_id` ASC) VISIBLE,
   CONSTRAINT `fk_historique_joueur`
     FOREIGN KEY (`joueur_id`)
-    REFERENCES `chess_tournament`.`joueurs` (`user_id`)
+    REFERENCES `chess`.`joueurs` (`user_id`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION,
   CONSTRAINT `fk_historique_jeux`
     FOREIGN KEY (`game_id`)
-    REFERENCES `chess_tournament`.`jeux` (`game_id`)
+    REFERENCES `chess`.`jeux` (`game_id`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
 ENGINE = InnoDB;
 
 
 -- -----------------------------------------------------
--- Table `chess_tournament`.`amis`
+-- Table `chess`.`amis`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `chess_tournament`.`amis` (
+CREATE TABLE IF NOT EXISTS `chess`.`amis` (
   `idamis` INT NOT NULL,
   `joueur_id` INT NOT NULL COMMENT 'initiateur ami',
   `ami_id` INT NOT NULL COMMENT 'destinataire ami',
@@ -97,21 +97,21 @@ CREATE TABLE IF NOT EXISTS `chess_tournament`.`amis` (
   INDEX `fk_amis_ami_idx` (`ami_id` ASC) VISIBLE,
   CONSTRAINT `fk_amis_joueur`
     FOREIGN KEY (`joueur_id`)
-    REFERENCES `chess_tournament`.`joueurs` (`user_id`)
+    REFERENCES `chess`.`joueurs` (`user_id`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION,
   CONSTRAINT `fk_amis_ami`
     FOREIGN KEY (`ami_id`)
-    REFERENCES `chess_tournament`.`joueurs` (`user_id`)
+    REFERENCES `chess`.`joueurs` (`user_id`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
 ENGINE = InnoDB;
 
 
 -- -----------------------------------------------------
--- Table `chess_tournament`.`favoris`
+-- Table `chess`.`favoris`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `chess_tournament`.`favoris` (
+CREATE TABLE IF NOT EXISTS `chess`.`favoris` (
   `favori_id` INT NOT NULL AUTO_INCREMENT COMMENT 'PK',
   `joueur_id` INT NOT NULL,
   `game_id` INT NOT NULL,
@@ -122,12 +122,12 @@ CREATE TABLE IF NOT EXISTS `chess_tournament`.`favoris` (
   INDEX `fk_favoris_jeux_idx` (`game_id` ASC) VISIBLE,
   CONSTRAINT `fk_favoris_joueur`
     FOREIGN KEY (`joueur_id`)
-    REFERENCES `chess_tournament`.`joueurs` (`user_id`)
+    REFERENCES `chess`.`joueurs` (`user_id`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION,
   CONSTRAINT `fk_favoris_jeux`
     FOREIGN KEY (`game_id`)
-    REFERENCES `chess_tournament`.`jeux` (`game_id`)
+    REFERENCES `chess`.`jeux` (`game_id`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
 ENGINE = InnoDB;
