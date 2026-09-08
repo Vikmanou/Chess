@@ -13,7 +13,7 @@
 
     <form method="post" action="partie-controleur.php">
             <label for="elo_bot">
-                ELO du bot: <strong id="elo-valeur">1200 ELO</strong>
+                ELO du bot: <strong id="elo-valeur">1200</strong>
             </label>
             <input
                 type="range"
