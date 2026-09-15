@@ -10,6 +10,7 @@ require_once __DIR__ . '/Controleurs/accueil-controleur.php';
 require_once __DIR__ . '/Controleurs/joueur-controleur.php';
 require_once __DIR__ . '/Controleurs/jouer-controleur.php';
 require_once __DIR__ . '/Controleurs/ami-controleur.php';
+require_once __DIR__ . '/Controleurs/utilisateur-controleur.php';
 require_once __DIR__ . '/Controleurs/recits-controleur.php';
 require_once __DIR__ . '/Controleurs/erreur-controleur.php';
 
@@ -49,6 +50,38 @@ try {
 
         case 'recits':
             afficherRecits();
+            break;
+
+        case 'connexion':
+            afficherConnexion();
+            break;
+
+        case 'authentifier':
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                afficherErreur('Méthode non permise.', 405);
+                break;
+            }
+
+            if (!verifierJetonCsrf($_POST['jeton_csrf'] ?? null)) {
+                afficherErreur('Requête refusée.', 403);
+                break;
+            }
+
+            authentifier($pdo, $_POST);
+            break;
+
+        case 'deconnexion':
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                afficherErreur('Méthode non permise.', 405);
+                break;
+            }
+
+            if (!verifierJetonCsrf($_POST['jeton_csrf'] ?? null)) {
+                afficherErreur('Requête refusée.', 403);
+                break;
+            }
+
+            deconnecter();
             break;
 
         case 'ami-formulaire':

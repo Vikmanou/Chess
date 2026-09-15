@@ -42,3 +42,17 @@ function obtenirJoueurParNom(PDO $pdo, string $nom): ?array
 
     return $joueur ?: null;
 }
+
+function trouverParIdentifiant(PDO $pdo, string $identifiant): ?array
+{
+    $requete = $pdo->prepare(
+        'SELECT user_id, username, password
+         FROM joueurs
+         WHERE username = :identifiant'
+    );
+    $requete->execute(['identifiant' => $identifiant]);
+
+    $joueur = $requete->fetch();
+
+    return $joueur ?: null;
+}
