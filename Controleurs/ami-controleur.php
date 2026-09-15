@@ -63,3 +63,31 @@ function ajouterAmiAction(PDO $pdo): void
     header('Location: index.php?action=joueur&id=' . $joueurId);
     exit;
 }
+
+function confirmerSuppressionAmi(PDO $pdo, int $id): void
+{
+    $ami = obtenirAmi($pdo, $id);
+
+    if ($ami === null) {
+        afficherErreur('Demande introuvable.', 404);
+        return;
+    }
+
+    $titrePage = 'Confirmer la suppression';
+    require __DIR__ . '/../Vues/amis/confirmer-suppression.php';
+}
+
+function supprimerAmiAction(PDO $pdo, int $id): void
+{
+    $ami = obtenirAmi($pdo, $id);
+
+    if ($ami === null) {
+        afficherErreur('Demande introuvable.', 404);
+        return;
+    }
+
+    supprimerAmi($pdo, $id);
+
+    header('Location: index.php?action=joueur&id=' . $ami['ami_id']);
+    exit;
+}

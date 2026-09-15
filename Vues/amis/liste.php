@@ -21,6 +21,11 @@
                     <?= htmlspecialchars($relation['statut'], ENT_QUOTES, 'UTF-8') ?>,
                     <?= htmlspecialchars($relation['date_demande'], ENT_QUOTES, 'UTF-8') ?>
                 </small>
+                <p>
+                    <a href="index.php?action=confirmer-suppression-ami&id=<?= (int) $relation['idamis'] ?>">
+                        Retirer
+                    </a>
+                </p>
             </article>
         <?php endforeach; ?>
     <?php endif; ?>

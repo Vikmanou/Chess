@@ -18,6 +18,23 @@ function obtenirAmis(PDO $pdo, int $joueurId): array
     return $requete->fetchAll();
 }
 
+function obtenirAmi(PDO $pdo, int $id): ?array
+{
+    $requete = $pdo->prepare(
+        'SELECT a.idamis, a.joueur_id, a.ami_id, a.statut, a.date_demande,
+                j.username AS demandeur, m.username AS destinataire
+         FROM amis a
+         JOIN joueurs j ON j.user_id = a.joueur_id
+         JOIN joueurs m ON m.user_id = a.ami_id
+         WHERE a.idamis = :id'
+    );
+    $requete->execute(['id' => $id]);
+
+    $ami = $requete->fetch();
+
+    return $ami ?: null;
+}
+
 function ajouterAmi(PDO $pdo, int $joueurId, int $amiId): int
 {
     $requete = $pdo->prepare(
@@ -47,4 +64,12 @@ function demandeExiste(PDO $pdo, int $joueurId, int $amiId): bool
     ]);
 
     return (int) $requete->fetchColumn() > 0;
+}
+
+function supprimerAmi(PDO $pdo, int $id): bool
+{
+    $requete = $pdo->prepare('DELETE FROM amis WHERE idamis = :id');
+    $requete->execute(['id' => $id]);
+
+    return $requete->rowCount() === 1;
 }
