@@ -21,6 +21,10 @@ function afficherJoueur(PDO $pdo, int $id): void
 
     $parties = getPartiesJoueur($pdo, $id);
     $amis = obtenirAmis($pdo, $id);
+    $utilisateur = utilisateurCourant();
+    $peutAjouter = $utilisateur !== null
+        && $utilisateur['id'] !== $id
+        && !demandeExiste($pdo, $utilisateur['id'], $id);
     $titrePage = $joueur['username'];
 
     require __DIR__ . '/../Vues/joueurs/afficher.php';

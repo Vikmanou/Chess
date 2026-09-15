@@ -6,6 +6,7 @@
     <a href="index.php?action=recits">Récits</a>
 
     <?php if ($utilisateurCourant !== null): ?>
+        <a href="index.php?action=demandes-amis">Demandes d'amis</a>
         <span><?= htmlspecialchars($utilisateurCourant['nom'], ENT_QUOTES, 'UTF-8') ?></span>
         <form action="index.php?action=deconnexion" method="post">
             <input type="hidden" name="jeton_csrf"
