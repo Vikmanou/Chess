@@ -2,28 +2,32 @@
 
 declare(strict_types=1);
 
-function afficherFormulaireAmi(
-    PDO $pdo,
-    int $joueurId,
-    array $erreurs = [],
-    array $valeurs = []
-): void {
-    $joueur = obtenirJoueur($pdo, $joueurId);
+function afficherDemandesAmis(PDO $pdo): void
+{
+    $utilisateur = utilisateurCourant();
 
-    if ($joueur === null) {
-        afficherErreur('Joueur introuvable.', 404);
-        return;
+    if ($utilisateur === null) {
+        header('Location: index.php?action=connexion');
+        exit;
     }
 
-    $titrePage = 'Ajouter un ami';
-    require __DIR__ . '/../Vues/amis/ajouter.php';
+    $demandesRecues = obtenirDemandesRecues($pdo, $utilisateur['id']);
+    $demandesEnvoyees = obtenirDemandesEnvoyees($pdo, $utilisateur['id']);
+    $titrePage = "Demandes d'amis";
+
+    require __DIR__ . '/../Vues/amis/demandes.php';
 }
 
 function ajouterAmiAction(PDO $pdo): void
 {
+    $utilisateur = utilisateurCourant();
+
+    if ($utilisateur === null) {
+        header('Location: index.php?action=connexion');
+        exit;
+    }
+
     $joueurId = filter_input(INPUT_POST, 'joueur_id', FILTER_VALIDATE_INT);
-    $nomDemandeur = trim((string) ($_POST['demandeur'] ?? ''));
-    $erreurs = [];
 
     if ($joueurId === false || $joueurId === null) {
         afficherErreur('Identifiant invalide.', 400);
@@ -35,31 +39,17 @@ function ajouterAmiAction(PDO $pdo): void
         return;
     }
 
-    if (mb_strlen($nomDemandeur) < 2 || mb_strlen($nomDemandeur) > 50) {
-        $erreurs['demandeur'] = 'Le nom doit contenir de 2 à 50 caractères.';
-    }
-
-    $demandeur = null;
-    if ($erreurs === []) {
-        $demandeur = obtenirJoueurParNom($pdo, $nomDemandeur);
-
-        if ($demandeur === null) {
-            $erreurs['demandeur'] = 'Aucun joueur trouvé avec ce nom.';
-        } elseif ($demandeur['user_id'] === $joueurId) {
-            $erreurs['demandeur'] = 'Vous ne pouvez pas vous ajouter vous-même.';
-        } elseif (demandeExiste($pdo, $demandeur['user_id'], $joueurId)) {
-            $erreurs['demandeur'] = 'Une demande existe déjà entre ces deux joueurs.';
-        }
-    }
-
-    if ($erreurs !== []) {
-        afficherFormulaireAmi($pdo, $joueurId, $erreurs, [
-            'demandeur' => $nomDemandeur,
-        ]);
+    if ($utilisateur['id'] === $joueurId) {
+        afficherErreur('Vous ne pouvez pas vous ajouter vous-même.', 400);
         return;
     }
 
-    ajouterAmi($pdo, $demandeur['user_id'], $joueurId);
+    if (demandeExiste($pdo, $utilisateur['id'], $joueurId)) {
+        afficherErreur('Une demande existe déjà entre ces deux joueurs.', 400);
+        return;
+    }
+
+    ajouterAmi($pdo, $utilisateur['id'], $joueurId);
     header('Location: index.php?action=joueur&id=' . $joueurId);
     exit;
 }

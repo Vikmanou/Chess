@@ -18,6 +18,36 @@ function obtenirAmis(PDO $pdo, int $joueurId): array
     return $requete->fetchAll();
 }
 
+function obtenirDemandesRecues(PDO $pdo, int $joueurId): array
+{
+    $requete = $pdo->prepare(
+        'SELECT a.idamis, a.joueur_id, a.ami_id, a.statut, a.date_demande,
+                j.username AS demandeur
+         FROM amis a
+         JOIN joueurs j ON j.user_id = a.joueur_id
+         WHERE a.ami_id = :id
+         ORDER BY a.date_demande DESC'
+    );
+    $requete->execute(['id' => $joueurId]);
+
+    return $requete->fetchAll();
+}
+
+function obtenirDemandesEnvoyees(PDO $pdo, int $joueurId): array
+{
+    $requete = $pdo->prepare(
+        'SELECT a.idamis, a.joueur_id, a.ami_id, a.statut, a.date_demande,
+                m.username AS destinataire
+         FROM amis a
+         JOIN joueurs m ON m.user_id = a.ami_id
+         WHERE a.joueur_id = :id
+         ORDER BY a.date_demande DESC'
+    );
+    $requete->execute(['id' => $joueurId]);
+
+    return $requete->fetchAll();
+}
+
 function obtenirAmi(PDO $pdo, int $id): ?array
 {
     $requete = $pdo->prepare(

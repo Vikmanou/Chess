@@ -84,15 +84,8 @@ try {
             deconnecter();
             break;
 
-        case 'ami-formulaire':
-            $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
-
-            if ($id === false || $id === null) {
-                afficherErreur('Identifiant invalide.', 400);
-                break;
-            }
-
-            afficherFormulaireAmi($pdo, $id);
+        case 'demandes-amis':
+            afficherDemandesAmis($pdo);
             break;
 
         case 'ami-ajouter':
