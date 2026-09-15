@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
-$estConnecte = false;
+function afficherAccueil(): void
+{
+    $titrePage = 'Échecs et bots';
 
-require_once __DIR__ . '/../Vues/accueil.php';
+    require __DIR__ . '/../Vues/accueil.php';
+}
