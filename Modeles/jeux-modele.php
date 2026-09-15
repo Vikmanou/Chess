@@ -14,10 +14,10 @@ function getPartiesJoueur(PDO $pdo, int $userId): array
             FROM jeux j
             JOIN joueurs n ON n.user_id = j.joueur_noir_id
             JOIN joueurs b ON b.user_id = j.joueur_blanc_id
-            WHERE j.joueur_noir_id = :uid OR j.joueur_blanc_id = :uid
+            WHERE j.joueur_noir_id = :uid1 OR j.joueur_blanc_id = :uid2
             ORDER BY j.started_at DESC"
         );
-        $request->execute([':uid' => $userId]);
+        $request->execute(['uid1' => $userId, 'uid2' => $userId]);
         $parties = $request->fetchAll();
     } catch (Throwable $exception) {
         error_log($exception->getMessage());

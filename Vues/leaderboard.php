@@ -17,7 +17,11 @@
             <?php foreach ($joueurs as $rang => $joueur): ?>
                 <tr>
                     <td><?= $rang + 1 ?></td>
-                    <td><?= htmlspecialchars($joueur['username'], ENT_QUOTES, 'UTF-8') ?></td>
+                    <td>
+                        <a href="index.php?action=joueur&id=<?= (int) $joueur['user_id'] ?>">
+                            <?= htmlspecialchars($joueur['username'], ENT_QUOTES, 'UTF-8') ?>
+                        </a>
+                    </td>
                     <td><?= (int) $joueur['elo'] ?></td>
                 </tr>
             <?php endforeach; ?>

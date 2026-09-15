@@ -14,3 +14,17 @@ function obtenirLeaderboard(PDO $pdo): array
 
     return $requete->fetchAll();
 }
+
+function obtenirJoueur(PDO $pdo, int $id): ?array
+{
+    $requete = $pdo->prepare(
+        'SELECT user_id, username, elo, date_creation
+         FROM joueurs
+         WHERE user_id = :id'
+    );
+    $requete->execute(['id' => $id]);
+
+    $joueur = $requete->fetch();
+
+    return $joueur ?: null;
+}

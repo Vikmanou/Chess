@@ -9,3 +9,19 @@ function afficherLeaderboard(PDO $pdo): void
 
     require __DIR__ . '/../Vues/leaderboard.php';
 }
+
+function afficherJoueur(PDO $pdo, int $id): void
+{
+    $joueur = obtenirJoueur($pdo, $id);
+
+    if ($joueur === null) {
+        afficherErreur('Joueur introuvable.', 404);
+        return;
+    }
+
+    $parties = getPartiesJoueur($pdo, $id);
+    $amis = obtenirAmis($pdo, $id);
+    $titrePage = $joueur['username'];
+
+    require __DIR__ . '/../Vues/joueurs/afficher.php';
+}

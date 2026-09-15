@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/config/securite.php';
 require_once __DIR__ . '/Modeles/joueur-modele.php';
+require_once __DIR__ . '/Modeles/jeux-modele.php';
+require_once __DIR__ . '/Modeles/ami-modele.php';
 require_once __DIR__ . '/Controleurs/accueil-controleur.php';
 require_once __DIR__ . '/Controleurs/joueur-controleur.php';
 require_once __DIR__ . '/Controleurs/jouer-controleur.php';
@@ -23,6 +25,17 @@ try {
 
         case 'leaderboard':
             afficherLeaderboard($pdo);
+            break;
+
+        case 'joueur':
+            $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+
+            if ($id === false || $id === null) {
+                afficherErreur('Identifiant invalide.', 400);
+                break;
+            }
+
+            afficherJoueur($pdo, $id);
             break;
 
         case 'jouer':
