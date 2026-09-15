@@ -17,3 +17,34 @@ function obtenirAmis(PDO $pdo, int $joueurId): array
 
     return $requete->fetchAll();
 }
+
+function ajouterAmi(PDO $pdo, int $joueurId, int $amiId): int
+{
+    $requete = $pdo->prepare(
+        'INSERT INTO amis (joueur_id, ami_id)
+         VALUES (:joueur_id, :ami_id)'
+    );
+    $requete->execute([
+        'joueur_id' => $joueurId,
+        'ami_id' => $amiId,
+    ]);
+
+    return (int) $pdo->lastInsertId();
+}
+
+function demandeExiste(PDO $pdo, int $joueurId, int $amiId): bool
+{
+    $requete = $pdo->prepare(
+        'SELECT COUNT(*) FROM amis
+         WHERE (joueur_id = :j AND ami_id = :a)
+            OR (joueur_id = :a2 AND ami_id = :j2)'
+    );
+    $requete->execute([
+        'j' => $joueurId,
+        'a' => $amiId,
+        'a2' => $amiId,
+        'j2' => $joueurId,
+    ]);
+
+    return (int) $requete->fetchColumn() > 0;
+}

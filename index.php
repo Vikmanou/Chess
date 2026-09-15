@@ -9,6 +9,7 @@ require_once __DIR__ . '/Modeles/ami-modele.php';
 require_once __DIR__ . '/Controleurs/accueil-controleur.php';
 require_once __DIR__ . '/Controleurs/joueur-controleur.php';
 require_once __DIR__ . '/Controleurs/jouer-controleur.php';
+require_once __DIR__ . '/Controleurs/ami-controleur.php';
 require_once __DIR__ . '/Controleurs/recits-controleur.php';
 require_once __DIR__ . '/Controleurs/erreur-controleur.php';
 
@@ -48,6 +49,31 @@ try {
 
         case 'recits':
             afficherRecits();
+            break;
+
+        case 'ami-formulaire':
+            $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+
+            if ($id === false || $id === null) {
+                afficherErreur('Identifiant invalide.', 400);
+                break;
+            }
+
+            afficherFormulaireAmi($pdo, $id);
+            break;
+
+        case 'ami-ajouter':
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                afficherErreur('Méthode non permise.', 405);
+                break;
+            }
+
+            if (!verifierJetonCsrf($_POST['jeton_csrf'] ?? null)) {
+                afficherErreur('Requête refusée.', 403);
+                break;
+            }
+
+            ajouterAmiAction($pdo);
             break;
 
         default:

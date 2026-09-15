@@ -1,6 +1,12 @@
 <section>
     <h2>Amis</h2>
 
+    <p>
+        <a href="index.php?action=ami-formulaire&id=<?= (int) $joueur['user_id'] ?>">
+            Ajouter un ami
+        </a>
+    </p>
+
     <?php if ($amis === []): ?>
         <p>Aucun ami.</p>
     <?php else: ?>
