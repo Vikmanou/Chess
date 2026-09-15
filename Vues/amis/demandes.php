@@ -19,6 +19,14 @@
                     <?= htmlspecialchars($relation['statut'], ENT_QUOTES, 'UTF-8') ?>,
                     <?= htmlspecialchars($relation['date_demande'], ENT_QUOTES, 'UTF-8') ?>
                 </small>
+                <?php if ($relation['statut'] === 'en_attente'): ?>
+                    <form action="index.php?action=accepter-ami" method="post">
+                        <input type="hidden" name="jeton_csrf"
+                               value="<?= htmlspecialchars(jetonCsrf(), ENT_QUOTES, 'UTF-8') ?>">
+                        <input type="hidden" name="id" value="<?= (int) $relation['idamis'] ?>">
+                        <button type="submit">Accepter</button>
+                    </form>
+                <?php endif; ?>
             </article>
         <?php endforeach; ?>
     <?php endif; ?>

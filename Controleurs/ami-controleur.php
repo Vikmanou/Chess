@@ -54,6 +54,32 @@ function ajouterAmiAction(PDO $pdo): void
     exit;
 }
 
+function accepterAmiAction(PDO $pdo, int $id): void
+{
+    $utilisateur = utilisateurCourant();
+
+    if ($utilisateur === null) {
+        header('Location: index.php?action=connexion');
+        exit;
+    }
+
+    $ami = obtenirAmi($pdo, $id);
+
+    if ($ami === null) {
+        afficherErreur('Demande introuvable.', 404);
+        return;
+    }
+
+    if ($ami['ami_id'] !== $utilisateur['id']) {
+        afficherErreur('Requête refusée.', 403);
+        return;
+    }
+
+    accepterAmi($pdo, $id);
+    header('Location: index.php?action=demandes-amis');
+    exit;
+}
+
 function confirmerSuppressionAmi(PDO $pdo, int $id): void
 {
     $ami = obtenirAmi($pdo, $id);
