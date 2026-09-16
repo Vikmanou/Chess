@@ -96,6 +96,16 @@ function demandeExiste(PDO $pdo, int $joueurId, int $amiId): bool
     return (int) $requete->fetchColumn() > 0;
 }
 
+function accepterAmi(PDO $pdo, int $id): bool
+{
+    $requete = $pdo->prepare(
+        "UPDATE amis SET statut = 'acceptee' WHERE idamis = :id"
+    );
+    $requete->execute(['id' => $id]);
+
+    return $requete->rowCount() === 1;
+}
+
 function supprimerAmi(PDO $pdo, int $id): bool
 {
     $requete = $pdo->prepare('DELETE FROM amis WHERE idamis = :id');
