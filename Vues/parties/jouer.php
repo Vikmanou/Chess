@@ -1,5 +1,3 @@
-<?php ob_start(); ?>
-
 <h1>Choisir la difficulté</h1>
 
 <form method="post" action="index.php?action=partie">
@@ -15,7 +13,3 @@
 
     <button type="submit" class="play-button">Jouer</button>
 </form>
-
-<?php
-$contenu = ob_get_clean();
-require __DIR__ . '/template.php';
