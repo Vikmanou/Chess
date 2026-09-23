@@ -2,54 +2,64 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/config/database.php';
 require_once __DIR__ . '/config/securite.php';
-require_once __DIR__ . '/Modeles/joueur-modele.php';
-require_once __DIR__ . '/Modeles/jeux-modele.php';
-require_once __DIR__ . '/Modeles/ami-modele.php';
-require_once __DIR__ . '/Controleurs/accueil-controleur.php';
-require_once __DIR__ . '/Controleurs/joueur-controleur.php';
-require_once __DIR__ . '/Controleurs/jouer-controleur.php';
-require_once __DIR__ . '/Controleurs/ami-controleur.php';
+require_once __DIR__ . '/Modeles/Joueur.php';
+require_once __DIR__ . '/Modeles/Partie.php';
+require_once __DIR__ . '/Modeles/Ami.php';
+require_once __DIR__ . '/Vues/Vue.php';
+require_once __DIR__ . '/Controleurs/ControleurErreur.php';
+require_once __DIR__ . '/Controleurs/ControleurAccueil.php';
+require_once __DIR__ . '/Controleurs/ControleurJoueur.php';
+require_once __DIR__ . '/Controleurs/ControleurPartie.php';
+require_once __DIR__ . '/Controleurs/ControleurAmi.php';
 require_once __DIR__ . '/Controleurs/utilisateur-controleur.php';
-require_once __DIR__ . '/Controleurs/recits-controleur.php';
-require_once __DIR__ . '/Controleurs/erreur-controleur.php';
 
 demarrerSession();
+
+$joueurs = new Joueur($pdo);
+$parties = new Partie($pdo);
+$amis = new Ami($pdo);
+$vue = new Vue();
+$controleurErreur = new ControleurErreur($vue);
+$controleurAccueil = new ControleurAccueil($vue);
+$controleurJoueur = new ControleurJoueur($joueurs, $parties, $amis, $vue, $controleurErreur);
+$controleurPartie = new ControleurPartie($vue);
+$controleurAmi = new ControleurAmi($amis, $joueurs, $vue, $controleurErreur);
+
 $action = $_GET['action'] ?? 'accueil';
 
 try {
-    require_once __DIR__ . '/config/database.php';
-
     switch ($action) {
         case 'accueil':
-            afficherAccueil();
+            $controleurAccueil->index();
+            break;
+
+        case 'recits':
+            $controleurAccueil->recits();
             break;
 
         case 'leaderboard':
-            afficherLeaderboard($pdo);
+            $controleurJoueur->leaderboard();
             break;
 
         case 'joueur':
             $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 
             if ($id === false || $id === null) {
-                afficherErreur('Identifiant invalide.', 400);
+                $controleurErreur->afficher('Identifiant invalide.', 400);
                 break;
             }
 
-            afficherJoueur($pdo, $id);
+            $controleurJoueur->afficher($id);
             break;
 
         case 'jouer':
-            afficherJouer();
+            $controleurPartie->choisirDifficulte();
             break;
 
         case 'partie':
-            afficherPartie();
-            break;
-
-        case 'recits':
-            afficherRecits();
+            $controleurPartie->jouer($_POST);
             break;
 
         case 'connexion':
@@ -58,12 +68,12 @@ try {
 
         case 'authentifier':
             if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-                afficherErreur('Méthode non permise.', 405);
+                $controleurErreur->afficher('Méthode non permise.', 405);
                 break;
             }
 
             if (!verifierJetonCsrf($_POST['jeton_csrf'] ?? null)) {
-                afficherErreur('Requête refusée.', 403);
+                $controleurErreur->afficher('Requête refusée.', 403);
                 break;
             }
 
@@ -72,12 +82,12 @@ try {
 
         case 'deconnexion':
             if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-                afficherErreur('Méthode non permise.', 405);
+                $controleurErreur->afficher('Méthode non permise.', 405);
                 break;
             }
 
             if (!verifierJetonCsrf($_POST['jeton_csrf'] ?? null)) {
-                afficherErreur('Requête refusée.', 403);
+                $controleurErreur->afficher('Requête refusée.', 403);
                 break;
             }
 
@@ -85,80 +95,50 @@ try {
             break;
 
         case 'demandes-amis':
-            afficherDemandesAmis($pdo);
+            $controleurAmi->demandes();
             break;
 
         case 'ami-ajouter':
-            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-                afficherErreur('Méthode non permise.', 405);
-                break;
-            }
-
-            if (!verifierJetonCsrf($_POST['jeton_csrf'] ?? null)) {
-                afficherErreur('Requête refusée.', 403);
-                break;
-            }
-
-            ajouterAmiAction($pdo);
+            $controleurAmi->ajouter($_POST);
             break;
 
         case 'accepter-ami':
-            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-                afficherErreur('Méthode non permise.', 405);
-                break;
-            }
-
-            if (!verifierJetonCsrf($_POST['jeton_csrf'] ?? null)) {
-                afficherErreur('Requête refusée.', 403);
-                break;
-            }
-
             $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
 
             if ($id === false || $id === null) {
-                afficherErreur('Identifiant invalide.', 400);
+                $controleurErreur->afficher('Identifiant invalide.', 400);
                 break;
             }
 
-            accepterAmiAction($pdo, $id);
+            $controleurAmi->accepter($id);
             break;
 
         case 'confirmer-suppression-ami':
             $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 
             if ($id === false || $id === null) {
-                afficherErreur('Identifiant invalide.', 400);
+                $controleurErreur->afficher('Identifiant invalide.', 400);
                 break;
             }
 
-            confirmerSuppressionAmi($pdo, $id);
+            $controleurAmi->confirmerSuppression($id);
             break;
 
         case 'supprimer-ami':
-            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-                afficherErreur('Méthode non permise.', 405);
-                break;
-            }
-
-            if (!verifierJetonCsrf($_POST['jeton_csrf'] ?? null)) {
-                afficherErreur('Requête refusée.', 403);
-                break;
-            }
-
             $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
 
             if ($id === false || $id === null) {
-                afficherErreur('Identifiant invalide.', 400);
+                $controleurErreur->afficher('Identifiant invalide.', 400);
                 break;
             }
 
-            supprimerAmiAction($pdo, $id);
+            $controleurAmi->supprimer($id);
             break;
 
         default:
-            afficherErreur('Page introuvable.', 404);
+            $controleurErreur->afficher('Page introuvable.', 404);
     }
 } catch (Throwable $exception) {
     error_log($exception->getMessage());
-    afficherErreur('Une erreur empêche le traitement de la demande.', 500);
+    $controleurErreur->afficher('Une erreur empêche le traitement de la demande.', 500);
 }
