@@ -1,5 +1,3 @@
-<?php ob_start(); ?>
-
 <h1>Leaderboard</h1>
 
 <?php if ($joueurs === []): ?>
@@ -28,7 +26,3 @@
         </tbody>
     </table>
 <?php endif; ?>
-
-<?php
-$contenu = ob_get_clean();
-require __DIR__ . '/template.php';

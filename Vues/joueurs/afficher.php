@@ -1,5 +1,3 @@
-<?php ob_start(); ?>
-
 <p><a href="index.php?action=leaderboard">Retour au classement</a></p>
 
 <h1><?= htmlspecialchars($joueur['username'], ENT_QUOTES, 'UTF-8') ?></h1>
@@ -36,7 +34,3 @@
 </section>
 
 <?php require __DIR__ . '/../amis/liste.php'; ?>
-
-<?php
-$contenu = ob_get_clean();
-require __DIR__ . '/../template.php';
