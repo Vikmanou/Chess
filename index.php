@@ -8,6 +8,7 @@ require_once __DIR__ . '/config/url.php';
 require_once __DIR__ . '/Modeles/Joueur.php';
 require_once __DIR__ . '/Modeles/Partie.php';
 require_once __DIR__ . '/Modeles/Ami.php';
+require_once __DIR__ . '/Services/Authentification.php';
 require_once __DIR__ . '/Vues/Vue.php';
 require_once __DIR__ . '/Controleurs/ControleurErreur.php';
 require_once __DIR__ . '/Controleurs/ControleurAccueil.php';
@@ -17,17 +18,16 @@ require_once __DIR__ . '/Controleurs/ControleurAmi.php';
 require_once __DIR__ . '/Controleurs/utilisateur-controleur.php';
 require_once __DIR__ . '/Routage/Routeur.php';
 
-demarrerSession();
-
+$authentification = new Authentification();
 $joueurs = new Joueur($pdo);
 $parties = new Partie($pdo);
 $amis = new Ami($pdo);
-$vue = new Vue();
+$vue = new Vue($authentification);
 $controleurErreur = new ControleurErreur($vue);
 $controleurAccueil = new ControleurAccueil($vue);
-$controleurJoueur = new ControleurJoueur($joueurs, $parties, $amis, $vue, $controleurErreur);
+$controleurJoueur = new ControleurJoueur($joueurs, $parties, $amis, $authentification, $vue, $controleurErreur);
 $controleurPartie = new ControleurPartie($vue);
-$controleurAmi = new ControleurAmi($amis, $joueurs, $vue, $controleurErreur);
+$controleurAmi = new ControleurAmi($amis, $joueurs, $authentification, $vue, $controleurErreur);
 $routeur = new Routeur(
     $controleurAccueil,
     $controleurJoueur,
