@@ -4,6 +4,11 @@
 <p>ELO : <strong><?= (int) $joueur['elo'] ?></strong></p>
 <p>Membre depuis : <?= htmlspecialchars($joueur['date_creation'], ENT_QUOTES, 'UTF-8') ?></p>
 
+<?php if ($estSonProfil): ?>
+    <p>Courriel : <?= htmlspecialchars($joueur['email'], ENT_QUOTES, 'UTF-8') ?></p>
+    <p><a href="joueur-modifier/<?= (int) $joueur['user_id'] ?>">Modifier mon profil</a></p>
+<?php endif; ?>
+
 <section>
     <h2>Parties récentes</h2>
 
