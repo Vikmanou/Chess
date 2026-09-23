@@ -8,6 +8,7 @@ class Routeur
     private $controleurJoueur;
     private $controleurPartie;
     private $controleurAmi;
+    private $controleurUtilisateur;
     private $controleurErreur;
 
     public function __construct(
@@ -15,12 +16,14 @@ class Routeur
         ControleurJoueur $controleurJoueur,
         ControleurPartie $controleurPartie,
         ControleurAmi $controleurAmi,
+        ControleurUtilisateur $controleurUtilisateur,
         ControleurErreur $controleurErreur
     ) {
         $this->controleurAccueil = $controleurAccueil;
         $this->controleurJoueur = $controleurJoueur;
         $this->controleurPartie = $controleurPartie;
         $this->controleurAmi = $controleurAmi;
+        $this->controleurUtilisateur = $controleurUtilisateur;
         $this->controleurErreur = $controleurErreur;
     }
 
@@ -49,15 +52,15 @@ class Routeur
                 $this->controleurPartie->jouer($_POST);
                 break;
             case 'connexion':
-                afficherConnexion();
+                $this->controleurUtilisateur->connexion();
                 break;
             case 'authentifier':
                 $this->exigerEcriture($_POST['jeton_csrf'] ?? null);
-                authentifier($GLOBALS['pdo'], $_POST);
+                $this->controleurUtilisateur->authentifier($_POST);
                 break;
             case 'deconnexion':
                 $this->exigerEcriture($_POST['jeton_csrf'] ?? null);
-                deconnecter();
+                $this->controleurUtilisateur->deconnecter();
                 break;
             case 'demandes-amis':
                 $this->controleurAmi->demandes();
