@@ -28,6 +28,7 @@
             </form>
         <?php else: ?>
             <a href="connexion">Connexion</a>
+            <a href="inscription">Créer un compte</a>
         <?php endif; ?>
     </nav>
 

@@ -58,6 +58,20 @@ class Routeur
                 $this->exigerEcriture($_POST['jeton_csrf'] ?? null);
                 $this->controleurUtilisateur->authentifier($_POST);
                 break;
+            case 'inscription':
+                $donnees = [];
+                $soumis = false;
+
+                if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+                    $this->exigerEcriture($_POST['jeton_csrf'] ?? null);
+                    $donnees = $_POST;
+                    $soumis = true;
+                } elseif ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+                    throw new RuntimeException('Méthode non permise.', 405);
+                }
+
+                $this->controleurUtilisateur->inscription($donnees, $soumis);
+                break;
             case 'deconnexion':
                 $this->exigerEcriture($_POST['jeton_csrf'] ?? null);
                 $this->controleurUtilisateur->deconnecter();

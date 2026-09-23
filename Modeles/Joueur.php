@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/Modele.php';
 
+/**
+ * Les joueurs sont aussi les comptes utilisateurs de l'application.
+ */
 class Joueur extends Modele
 {
     public function obtenirLeaderboard(int $limite = 10): array
@@ -38,5 +41,42 @@ class Joueur extends Modele
         )->fetch();
 
         return $joueur ?: null;
+    }
+
+    public function nomUtilise(string $username, ?int $saufId = null): bool
+    {
+        $requete = $this->executer(
+            'SELECT COUNT(*) FROM joueurs
+             WHERE username = :username AND (:sauf IS NULL OR user_id <> :sauf2)',
+            ['username' => $username, 'sauf' => $saufId, 'sauf2' => $saufId]
+        );
+
+        return (int) $requete->fetchColumn() > 0;
+    }
+
+    public function courrielUtilise(string $email, ?int $saufId = null): bool
+    {
+        $requete = $this->executer(
+            'SELECT COUNT(*) FROM joueurs
+             WHERE email = :email AND (:sauf IS NULL OR user_id <> :sauf2)',
+            ['email' => $email, 'sauf' => $saufId, 'sauf2' => $saufId]
+        );
+
+        return (int) $requete->fetchColumn() > 0;
+    }
+
+    public function creer(string $username, string $email, string $motDePasseHache): int
+    {
+        $this->executer(
+            'INSERT INTO joueurs (username, email, password)
+             VALUES (:username, :email, :password)',
+            [
+                'username' => $username,
+                'email' => $email,
+                'password' => $motDePasseHache,
+            ]
+        );
+
+        return (int) $this->pdo->lastInsertId();
     }
 }
