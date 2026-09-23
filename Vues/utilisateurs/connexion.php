@@ -1,5 +1,3 @@
-<?php ob_start(); ?>
-
 <h1>Connexion</h1>
 
 <?php if ($erreur !== null): ?>
@@ -21,7 +19,3 @@
 
     <button type="submit">Se connecter</button>
 </form>
-
-<?php
-$contenu = ob_get_clean();
-require __DIR__ . '/../template.php';

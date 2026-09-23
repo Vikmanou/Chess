@@ -1,5 +1,3 @@
-<?php ob_start(); ?>
-
 <h1>Demandes d'amis</h1>
 
 <section>
@@ -53,7 +51,3 @@
         <?php endforeach; ?>
     <?php endif; ?>
 </section>
-
-<?php
-$contenu = ob_get_clean();
-require __DIR__ . '/../template.php';
