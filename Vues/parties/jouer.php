@@ -1,6 +1,9 @@
 <h1>Choisir la difficulté</h1>
 
 <form method="post" action="index.php?action=partie">
+    <input type="hidden" name="jeton_csrf"
+           value="<?= htmlspecialchars(jetonCsrf(), ENT_QUOTES, 'UTF-8') ?>">
+
     <label for="elo_bot">
         ELO du bot: <strong id="elo-valeur">1200</strong>
     </label>
