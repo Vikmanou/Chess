@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/config/database.php';
 require_once __DIR__ . '/config/securite.php';
+require_once __DIR__ . '/config/url.php';
 require_once __DIR__ . '/Modeles/Joueur.php';
 require_once __DIR__ . '/Modeles/Partie.php';
 require_once __DIR__ . '/Modeles/Ami.php';

@@ -1,6 +1,6 @@
 <h1>Choisir la difficulté</h1>
 
-<form method="post" action="index.php?action=partie">
+<form method="post" action="partie">
     <input type="hidden" name="jeton_csrf"
            value="<?= htmlspecialchars(jetonCsrf(), ENT_QUOTES, 'UTF-8') ?>">
 

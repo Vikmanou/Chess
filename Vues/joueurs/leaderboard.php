@@ -16,7 +16,7 @@
                 <tr>
                     <td><?= $rang + 1 ?></td>
                     <td>
-                        <a href="index.php?action=joueur&id=<?= (int) $joueur['user_id'] ?>">
+                        <a href="joueur/<?= (int) $joueur['user_id'] ?>">
                             <?= htmlspecialchars($joueur['username'], ENT_QUOTES, 'UTF-8') ?>
                         </a>
                     </td>

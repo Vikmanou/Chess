@@ -1,4 +1,4 @@
-<p><a href="index.php?action=leaderboard">Retour au classement</a></p>
+<p><a href="leaderboard">Retour au classement</a></p>
 
 <h1><?= htmlspecialchars($joueur['username'], ENT_QUOTES, 'UTF-8') ?></h1>
 <p>ELO : <strong><?= (int) $joueur['elo'] ?></strong></p>

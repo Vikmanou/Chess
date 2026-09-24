@@ -57,8 +57,7 @@ class ControleurAmi
         }
 
         $this->amis->ajouter($utilisateur['id'], $joueurId);
-        header('Location: index.php?action=joueur&id=' . $joueurId);
-        exit;
+        rediriger('joueur/' . $joueurId);
     }
 
     public function accepter(int $id): void
@@ -77,8 +76,7 @@ class ControleurAmi
         }
 
         $this->amis->accepter($id);
-        header('Location: index.php?action=demandes-amis');
-        exit;
+        rediriger('demandes-amis');
     }
 
     public function confirmerSuppression(int $id): void
@@ -103,8 +101,7 @@ class ControleurAmi
         }
 
         $this->amis->supprimer($id);
-        header('Location: index.php?action=joueur&id=' . (int) $ami['ami_id']);
-        exit;
+        rediriger('joueur/' . (int) $ami['ami_id']);
     }
 
     private function exigerConnexion(): array
@@ -112,8 +109,7 @@ class ControleurAmi
         $utilisateur = utilisateurCourant();
 
         if ($utilisateur === null) {
-            header('Location: index.php?action=connexion');
-            exit;
+            rediriger('connexion');
         }
 
         return $utilisateur;

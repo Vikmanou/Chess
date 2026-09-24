@@ -2,9 +2,9 @@
     <h2>Amis</h2>
 
     <?php if ($utilisateur === null): ?>
-        <p><a href="index.php?action=connexion">Connectez-vous pour ajouter un ami</a></p>
+        <p><a href="connexion">Connectez-vous pour ajouter un ami</a></p>
     <?php elseif ($peutAjouter): ?>
-        <form action="index.php?action=ami-ajouter" method="post">
+        <form action="ami-ajouter" method="post">
             <input type="hidden" name="jeton_csrf"
                    value="<?= htmlspecialchars(jetonCsrf(), ENT_QUOTES, 'UTF-8') ?>">
             <input type="hidden" name="joueur_id" value="<?= (int) $joueur['user_id'] ?>">
@@ -27,7 +27,7 @@
                     <?= htmlspecialchars($relation['date_demande'], ENT_QUOTES, 'UTF-8') ?>
                 </small>
                 <p>
-                    <a href="index.php?action=confirmer-suppression-ami&id=<?= (int) $relation['idamis'] ?>">
+                    <a href="confirmer-suppression-ami/<?= (int) $relation['idamis'] ?>">
                         Retirer
                     </a>
                 </p>

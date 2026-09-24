@@ -3,4 +3,4 @@
     est sa capacité à calculer le ELO d'un joueur selon ses performances sans avoir à jouer contre une personne réelle.
 </p>
 <p>Auteur : Viken Manoukian — PHP <?= htmlspecialchars(PHP_VERSION, ENT_QUOTES, 'UTF-8') ?></p>
-<a href="index.php?action=jouer" class="play-button">Jouer</a>
+<a href="jouer" class="play-button">Jouer</a>
