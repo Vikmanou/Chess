@@ -7,6 +7,7 @@ class ControleurJoueur
     private $joueurs;
     private $parties;
     private $amis;
+    private $authentification;
     private $vue;
     private $erreurs;
 
@@ -14,12 +15,14 @@ class ControleurJoueur
         Joueur $joueurs,
         Partie $parties,
         Ami $amis,
+        Authentification $authentification,
         Vue $vue,
         ControleurErreur $erreurs
     ) {
         $this->joueurs = $joueurs;
         $this->parties = $parties;
         $this->amis = $amis;
+        $this->authentification = $authentification;
         $this->vue = $vue;
         $this->erreurs = $erreurs;
     }
@@ -42,7 +45,7 @@ class ControleurJoueur
             return;
         }
 
-        $utilisateur = utilisateurCourant();
+        $utilisateur = $this->authentification->utilisateur();
         $peutAjouter = $utilisateur !== null
             && $utilisateur['id'] !== $id
             && !$this->amis->demandeExiste($utilisateur['id'], $id);

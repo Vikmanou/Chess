@@ -1,5 +1,4 @@
 <?php $baseUrl = urlBase(); ?>
-<?php $utilisateurCourant = utilisateurCourant(); ?>
 <!DOCTYPE html>
 <html lang="fr">
 

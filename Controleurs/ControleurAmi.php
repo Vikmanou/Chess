@@ -6,17 +6,20 @@ class ControleurAmi
 {
     private $amis;
     private $joueurs;
+    private $authentification;
     private $vue;
     private $erreurs;
 
     public function __construct(
         Ami $amis,
         Joueur $joueurs,
+        Authentification $authentification,
         Vue $vue,
         ControleurErreur $erreurs
     ) {
         $this->amis = $amis;
         $this->joueurs = $joueurs;
+        $this->authentification = $authentification;
         $this->vue = $vue;
         $this->erreurs = $erreurs;
     }
@@ -106,7 +109,7 @@ class ControleurAmi
 
     private function exigerConnexion(): array
     {
-        $utilisateur = utilisateurCourant();
+        $utilisateur = $this->authentification->utilisateur();
 
         if ($utilisateur === null) {
             rediriger('connexion');
