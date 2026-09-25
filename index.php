@@ -15,7 +15,7 @@ require_once __DIR__ . '/Controleurs/ControleurAccueil.php';
 require_once __DIR__ . '/Controleurs/ControleurJoueur.php';
 require_once __DIR__ . '/Controleurs/ControleurPartie.php';
 require_once __DIR__ . '/Controleurs/ControleurAmi.php';
-require_once __DIR__ . '/Controleurs/utilisateur-controleur.php';
+require_once __DIR__ . '/Controleurs/ControleurUtilisateur.php';
 require_once __DIR__ . '/Routage/Routeur.php';
 
 $authentification = new Authentification();
@@ -28,11 +28,13 @@ $controleurAccueil = new ControleurAccueil($vue);
 $controleurJoueur = new ControleurJoueur($joueurs, $parties, $amis, $authentification, $vue, $controleurErreur);
 $controleurPartie = new ControleurPartie($vue);
 $controleurAmi = new ControleurAmi($amis, $joueurs, $authentification, $vue, $controleurErreur);
+$controleurUtilisateur = new ControleurUtilisateur($joueurs, $authentification, $vue);
 $routeur = new Routeur(
     $controleurAccueil,
     $controleurJoueur,
     $controleurPartie,
     $controleurAmi,
+    $controleurUtilisateur,
     $controleurErreur
 );
 
