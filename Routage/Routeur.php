@@ -44,6 +44,13 @@ class Routeur
             case 'joueur':
                 $this->controleurJoueur->afficher($this->lireIdGet());
                 break;
+            case 'joueur-modifier':
+                $this->controleurJoueur->formulaireModification($this->lireIdGet());
+                break;
+            case 'joueur-enregistrer':
+                $this->exigerEcriture($_POST['jeton_csrf'] ?? null);
+                $this->controleurJoueur->enregistrerModification($_POST);
+                break;
             case 'jouer':
                 $this->controleurPartie->choisirDifficulte();
                 break;

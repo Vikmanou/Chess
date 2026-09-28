@@ -76,4 +76,20 @@ class Joueur extends Modele
 
         return (int) $this->pdo->lastInsertId();
     }
+
+    public function modifier(int $id, string $username, string $email): bool
+    {
+        $requete = $this->executer(
+            'UPDATE joueurs
+             SET username = :username, email = :email
+             WHERE user_id = :id',
+            [
+                'username' => $username,
+                'email' => $email,
+                'id' => $id,
+            ]
+        );
+
+        return $requete->rowCount() >= 0;
+    }
 }
