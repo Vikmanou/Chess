@@ -6,42 +6,24 @@ Depuis le chapitre 4, l'application est orientée objet : un contrôleur frontal
 
 ## Prérequis
 
-- AMPPS
-- PHP 8.2
-- MySQL
-- Xdebug 3 et l'extension PHP Debug de Visual Studio Code pour le débogage pas à pas.
+- Docker Desktop
 
 ## Installation
 
-1. Récupérer le dépôt.
-2. Démarrer Apache et MySQL dans AMPPS.
-3. Exécuter `database/schema.sql` dans MySQL Workbench.
-4. Exécuter ensuite `database/ajout-joueurs.sql` (les mots de passe sont déjà hachés).
-5. Exécuter `database/ajout-parties.sql`.
-
-Les comptes des données de démonstration utilisent le nom d'utilisateur affiché dans le classement (par exemple `MagnusFan21`) et partagent tous le mot de passe de démonstration `123`. Il ne s'agit d'aucun mot de passe réel : il ne sert qu'aux jeux de données locaux. Dans la base, les mots de passe sont conservés uniquement sous forme de haché produit par `password_hash()`; l'application ne stocke jamais de mot de passe en clair.
-
-## Démarrage
-
-Ajouter le bloc suivant dans le fichier de configuration Apache utilisé par AMPPS, en adaptant le chemin physique :
-
-```apache
-Alias /chess "C:/Projets/chess"
-
-<Directory "C:/Projets/chess">
-    Options -Indexes +FollowSymLinks
-    AllowOverride All
-    Require all granted
-</Directory>
+```powershell
+Copy-Item .env.example .env
+docker compose up --build -d
 ```
 
-`AllowOverride All` est nécessaire : le fichier `.htaccess` du projet active `mod_rewrite` et transforme les URL lisibles en paramètres pour le contrôleur frontal. Le module `mod_rewrite` doit être activé dans Apache.
+Ouvrir `http://localhost:8080/`. MySQL est accessible sur `127.0.0.1:3307` (identifiants dans `.env`).
 
-Redémarrer ensuite Apache et démarrer MySQL dans AMPPS, puis ouvrir :
+Les comptes de démonstration (ex. `MagnusFan21`) utilisent le mot de passe `123`.
 
-```text
-http://localhost/chess/
-```
+## Commandes
+
+- `docker compose down` : arrêter.
+- `docker compose down -v` : arrêter et supprimer.
+- `docker compose up --build -d` : reconstruire après une modification du `Dockerfile`.
 
 ## Organisation du code
 
@@ -82,18 +64,6 @@ La table `joueurs` sert à la fois de table des joueurs et de table des comptes 
 
 Toute action d'écriture exige une requête `POST` accompagnée d'un jeton CSRF valide; sinon le routeur répond `405` ou `403`. Un identifiant non entier donne `400` et une action inconnue donne `404`.
 
-## Compilation
-
-Aucune compilation n'est nécessaire pour cette version.
-
 ## Tests
 
-Aucun test automatisé pour cette version. Le code est vérifié avec `php -l` et manuellement dans le navigateur.
-
-## Débogage
-
-La configuration `.vscode/launch.json` écoute Xdebug sur le port `9003`. Démarrer **Écouter Xdebug avec AMPPS** dans Visual Studio Code, puis ajouter `XDEBUG_TRIGGER=1` à l'adresse pour suspendre une requête sur un point d'arrêt et suivre le trajet `index.php` → `Routeur` → contrôleur → modèle.
-
-## Configuration
-
-La connexion utilise les variables `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` et `DB_PASS`, avec les valeurs locales habituelles comme valeurs de repli.
+GitHub Actions construit l'image et exécute `php -l index.php` à chaque `push` et `pull_request`.

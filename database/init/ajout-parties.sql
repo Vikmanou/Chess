@@ -1,3 +1,5 @@
+SET NAMES utf8mb4;
+
 USE `chess`;
 
 INSERT INTO `chess`.`jeux` (`fen`, `started_at`, `ended_at`, `joueur_noir_id`, `joueur_blanc_id`) VALUES
