@@ -1,0 +1,17 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Construire l'image
+        run: docker build --pull -t app-php:${{ github.sha }} .
+
+      - name: Verifier la syntaxe PHP
+        run: docker run --rm app-php:${{ github.sha }} php -l index.php

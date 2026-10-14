@@ -1,3 +1,5 @@
+SET NAMES utf8mb4;
+
 use `chess`;
 
 INSERT INTO `chess`.`joueurs` (`username`, `email`, `password`, `elo`, `date_creation`) VALUES

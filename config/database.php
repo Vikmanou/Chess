@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 $hote = getenv('DB_HOST') ?: '127.0.0.1';
 $port = getenv('DB_PORT') ?: '3306';
-$nomBD = getenv('DB_NAME') ?: 'chess';
-$utilisateur = getenv('DB_USER') ?: 'root';
-$motDePasse = getenv('DB_PASS');
+$nomBD = getenv('DB_DATABASE') ?: 'chess';
+$utilisateur = getenv('DB_USERNAME') ?: 'root';
+$motDePasse = getenv('DB_PASSWORD');
 
 if ($motDePasse === false) {
     $motDePasse = 'mysql';

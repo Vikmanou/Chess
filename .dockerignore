@@ -1,0 +1,10 @@
+.git
+.env*
+.vscode
+.claude
+node_modules
+vendor
+*.log
+*.bak
+*.mwb
+maquettes
