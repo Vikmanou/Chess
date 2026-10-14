@@ -15,14 +15,26 @@ Copy-Item .env.example .env
 docker compose up --build -d
 ```
 
-Ouvrir `http://localhost:8080/`. MySQL est accessible sur `127.0.0.1:3307` (identifiants dans `.env`).
+Ouvrir `http://localhost:8080`. MySQL est accessible sur `127.0.0.1:3307` (identifiants dans `.env`).
 
 Les comptes de démonstration (ex. `MagnusFan21`) utilisent le mot de passe `123`.
+
+### phpMyAdmin
+
+```powershell
+docker run -d --name pma --network chess_default -e PMA_HOST=db -p 8081:80 phpmyadmin
+```
+
+Ouvrir `http://localhost:8081` et entrer les identifiants du `.env`.
+
+Le réseau s'appelle `<nom-du-dossier>_default` (vérifier avec `docker network ls`).
+
+Pour arrêter phpMyAdmin: `docker rm -f pma`.
 
 ## Commandes
 
 - `docker compose down` : arrêter.
-- `docker compose down -v` : arrêter et supprimer.
+- `docker compose down -v` : arrêter et supprimer la base.
 - `docker compose up --build -d` : reconstruire après une modification du `Dockerfile`.
 
 ## Organisation du code
