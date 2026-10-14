@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS `chess`.`jeux` (
   `ended_at` DATETIME NULL,
   `joueur_noir_id` INT NOT NULL,
   `joueur_blanc_id` INT NOT NULL,
-  PRIMARY KEY (`game_id`, `joueur_noir_id`, `joueur_blanc_id`),
+  PRIMARY KEY (`game_id`),
   INDEX `fk_games_joueurs_idx` (`joueur_noir_id` ASC) VISIBLE,
   INDEX `fk_games_joueurs1_idx` (`joueur_blanc_id` ASC) VISIBLE,
   CONSTRAINT `fk_games_joueurs`
