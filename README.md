@@ -1,59 +1,117 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Échecs et bots
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Ce projet vise à permettre à des personnes de jouer aux échecs contre l'ordinateur. Ce qui rend ce projet intéressant est sa capacité à calculer le ELO d'un joueur selon ses performances sans avoir à jouer contre une personne réelle.
 
-## About Laravel
+Depuis le chapitre 6, l'application est reconstruite avec Laravel 12 (PHP 8.2) dans Docker. L'ancienne application PHP MVC reste disponible sous l'étiquette `projet-chapitre-04`.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Prérequis
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Docker Desktop
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Installation
 
-## Learning Laravel
+1. Démarrer Docker Desktop et ouvrir un terminal à la racine du dépôt.
+2. Copier le fichier d'environnement et vérifier ses valeurs (`.env` reste hors de Git) :
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+   ```powershell
+   Copy-Item .env.example .env
+   ```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+3. Vérifier la configuration et démarrer les conteneurs :
 
-## Laravel Sponsors
+   ```powershell
+   docker compose config --quiet
+   docker compose up --build -d
+   ```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+4. Installer les dépendances, générer la clé de l'application et créer les tables :
 
-### Premium Partners
+   ```powershell
+   docker compose exec app composer install
+   docker compose exec app php artisan key:generate
+   docker compose exec app php artisan migrate
+   ```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+5. Vérifier :
 
-## Contributing
+   ```powershell
+   docker compose exec app php artisan migrate:status
+   docker compose ps
+   ```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Ouvrir `http://localhost:8080`. MySQL est accessible sur `127.0.0.1:3307` (identifiants dans `.env`).
 
-## Code of Conduct
+Le `composer install` du `Dockerfile` crée `vendor/` dans l'image, mais le montage du dossier du projet le masque : il faut donc le relancer dans le conteneur. Ne pas régénérer `APP_KEY` à chaque démarrage.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### phpMyAdmin
 
-## Security Vulnerabilities
+```powershell
+docker run -d --name pma --network chess_default -e PMA_HOST=db -p 8081:80 phpmyadmin
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Ouvrir `http://localhost:8081` et entrer les identifiants du `.env`.
 
-## License
+Le réseau s'appelle `<nom-du-dossier>_default` (vérifier avec `docker network ls`).
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Pour arrêter phpMyAdmin : `docker rm -f pma`.
+
+## Commandes
+
+- `docker compose up -d` : démarrer.
+- `docker compose down` : arrêter (les données MySQL sont conservées dans le volume `laravel_mysql_data`).
+- `docker compose down -v` : arrêter et supprimer la base. Relancer ensuite `php artisan migrate`.
+- `docker compose up --build -d` : reconstruire après une modification du `Dockerfile` ou de la configuration Apache.
+- `docker compose exec app php artisan migrate:status` : afficher les migrations appliquées.
+
+## Schéma de la base
+
+Les tables sont créées par les migrations de `database/migrations`, et non par des scripts SQL.
+
+| Table | Rôle | Clés étrangères (règle de suppression) |
+| --- | --- | --- |
+| `users` | Comptes des joueurs (`username`, `email`, `password`, `elo`). | — |
+| `games` | Parties entre deux joueurs. | `black_player_id`, `white_player_id` → `users` (RESTRICT) |
+| `elo_histories` | Évolution de l'ELO d'un joueur. | `user_id` → `users` (CASCADE), `game_id` → `games` (SET NULL) |
+| `friendships` | Demandes d'amis et amitiés. | `user_id`, `friend_id` → `users` (CASCADE) |
+| `favorites` | Parties favorites d'un joueur. | `user_id` → `users` (CASCADE), `game_id` → `games` (CASCADE) |
+
+## Récits utilisateur
+
+1. En tant qu'utilisateur, je veux pouvoir jouer aux échecs contre l'ordinateur pour m'améliorer sans avoir besoin d'un adversaire humain.
+   - Une partie peut être lancée contre le bot depuis la page de jeu.
+   - Seuls les coups légaux sont acceptés.
+   - La partie se termine par un échec et mat, une nulle ou un abandon, et le résultat est enregistré.
+2. En tant qu'utilisateur, je veux pouvoir créer un compte pour accumuler mon ELO et le conserver entre les sessions.
+   - Le nom d'utilisateur et le courriel sont obligatoires et uniques.
+   - Le mot de passe est conservé uniquement sous forme hachée.
+   - Un nouveau compte commence avec un ELO de 1200.
+3. En tant qu'utilisateur, je veux pouvoir me connecter à mon compte pour retrouver mon ELO et mon historique de parties.
+   - Un identifiant ou un mot de passe invalide affiche un message d'erreur, sans préciser lequel est faux.
+   - Une connexion réussie ouvre une session et redirige vers l'accueil.
+   - L'utilisateur connecté peut se déconnecter.
+4. En tant qu'utilisateur, je veux pouvoir modifier mon profil pour corriger mon nom d'utilisateur et mon courriel sans créer un nouveau compte.
+   - Le formulaire est prérempli avec les valeurs actuelles.
+   - Le nom d'utilisateur et le courriel restent uniques après la modification.
+   - Seul le propriétaire du profil peut le modifier.
+5. En tant qu'utilisateur, je veux pouvoir choisir la difficulté du bot pour m'entraîner à mon niveau et progresser graduellement.
+   - Plusieurs niveaux de difficulté sont proposés avant la partie.
+   - Le niveau choisi détermine l'ELO du bot pour la partie.
+6. En tant qu'utilisateur, je veux que mon ELO soit calculé automatiquement après chaque partie pour avoir une mesure objective de mon niveau.
+   - L'ELO est mis à jour selon le résultat et l'ELO du bot.
+   - L'ELO avant et après la partie est enregistré dans l'historique.
+7. En tant qu'utilisateur, je veux pouvoir voir le classement général des joueurs pour savoir où je me situe sur la plateforme.
+   - Le classement affiche les 10 meilleurs joueurs, triés par ELO décroissant.
+   - Chaque nom mène au profil du joueur.
+8. En tant qu'utilisateur, je veux pouvoir voir mon profil pour suivre mon évolution ELO et mes statistiques personnelles.
+   - Le profil affiche l'ELO actuel et son évolution.
+   - Le profil affiche le nombre de parties jouées.
+9. En tant qu'utilisateur, je veux pouvoir voir le profil des autres utilisateurs pour consulter leur ELO et leurs statistiques.
+   - Le profil d'un autre joueur est accessible sans pouvoir le modifier.
+   - Un joueur inexistant affiche une erreur 404.
+10. En tant qu'utilisateur, je veux pouvoir voir l'historique de mes parties pour analyser mes performances et identifier mes erreurs.
+    - Les parties sont listées de la plus récente à la plus ancienne.
+    - Chaque partie indique l'adversaire, la date et le résultat.
+
+## Intégration continue
+
+GitHub Actions construit l'image Laravel et exécute `php -l public/index.php` à chaque `push` et `pull_request`.
