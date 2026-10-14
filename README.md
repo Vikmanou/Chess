@@ -1,81 +1,59 @@
-# Échecs et bots
+<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
-Ce projet vise à permettre à des personnes de jouer aux échecs contre l'ordinateur. Ce qui rend ce projet intéressant est sa capacité à calculer le ELO d'un joueur selon ses performances sans avoir à jouer contre une personne réelle.
+<p align="center">
+<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+</p>
 
-Depuis le chapitre 4, l'application est orientée objet : un contrôleur frontal unique (`index.php`) assemble les objets, un `Routeur` distribue les requêtes, les modèles héritent d'une classe `Modele` qui partage une seule connexion PDO, et la classe `Vue` centralise le rendu dans un gabarit commun.
+## About Laravel
 
-## Prérequis
+Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
 
-- Docker Desktop
+- [Simple, fast routing engine](https://laravel.com/docs/routing).
+- [Powerful dependency injection container](https://laravel.com/docs/container).
+- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
+- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
+- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
+- [Robust background job processing](https://laravel.com/docs/queues).
+- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
 
-## Installation
+Laravel is accessible, powerful, and provides tools required for large, robust applications.
 
-```powershell
-Copy-Item .env.example .env
-docker compose up --build -d
-```
+## Learning Laravel
 
-Ouvrir `http://localhost:8080`. MySQL est accessible sur `127.0.0.1:3307` (identifiants dans `.env`).
+Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
 
-Les comptes de démonstration (ex. `MagnusFan21`) utilisent le mot de passe `123`.
+If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
 
-### phpMyAdmin
+## Laravel Sponsors
 
-```powershell
-docker run -d --name pma --network chess_default -e PMA_HOST=db -p 8081:80 phpmyadmin
-```
+We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
 
-Ouvrir `http://localhost:8081` et entrer les identifiants du `.env`.
+### Premium Partners
 
-Le réseau s'appelle `<nom-du-dossier>_default` (vérifier avec `docker network ls`).
+- **[Vehikl](https://vehikl.com)**
+- **[Tighten Co.](https://tighten.co)**
+- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
+- **[64 Robots](https://64robots.com)**
+- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
+- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
+- **[Redberry](https://redberry.international/laravel-development)**
+- **[Active Logic](https://activelogic.com)**
 
-Pour arrêter phpMyAdmin: `docker rm -f pma`.
+## Contributing
 
-## Commandes
+Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
 
-- `docker compose down` : arrêter.
-- `docker compose down -v` : arrêter et supprimer la base.
-- `docker compose up --build -d` : reconstruire après une modification du `Dockerfile`.
+## Code of Conduct
 
-## Organisation du code
+In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
 
-| Dossier | Rôle |
-| --- | --- |
-| `index.php` | Contrôleur frontal : charge les fichiers, instancie les objets et délègue au `Routeur`. |
-| `config/` | `database.php` crée la connexion PDO; `securite.php` fournit le jeton CSRF; `url.php` calcule le chemin de base et les redirections. |
-| `Routage/Routeur.php` | Déclare explicitement les actions permises, valide la méthode HTTP, le jeton CSRF et les identifiants. |
-| `Modeles/` | `Modele` (classe de base avec la connexion PDO partagée et `executer()`), puis `Joueur`, `Partie` et `Ami`. |
-| `Controleurs/` | `ControleurAccueil`, `ControleurJoueur`, `ControleurPartie`, `ControleurAmi`, `ControleurUtilisateur`, `ControleurErreur`. |
-| `Services/Authentification.php` | Démarre la session, conserve l'utilisateur connecté, régénère l'identifiant de session, déconnecte. |
-| `Vues/Vue.php` | Rend une vue partielle dans `Vues/gabarit.php`. Les vues ne contiennent ni SQL ni routage. |
-| `Vues/` | Vues partielles regroupées par ressource (`joueurs/`, `parties/`, `amis/`, `utilisateurs/`). |
+## Security Vulnerabilities
 
-La table `joueurs` sert à la fois de table des joueurs et de table des comptes utilisateurs; la classe `Joueur` est donc aussi le modèle du compte utilisateur (`trouverParIdentifiant()`, `creer()`, `modifier()`).
+If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
 
-## Routes disponibles
+## License
 
-| URL | Méthode | Description |
-| --- | --- | --- |
-| `accueil` (ou `/`) | GET | Page d'accueil. |
-| `recits` | GET | Liste des récits utilisateur. |
-| `leaderboard` | GET | Classement des 10 meilleurs ELO. |
-| `joueur/{id}` | GET | Profil d'un joueur, ses parties et ses amis. |
-| `joueur-modifier/{id}` | GET | Formulaire de modification du profil, prérempli. |
-| `joueur-enregistrer` | POST | Valide et enregistre la modification du profil. |
-| `jouer` | GET | Choix de la difficulté du bot. |
-| `partie` | POST | Partie en cours pour l'ELO de bot choisi. |
-| `inscription` | GET, POST | Formulaire de création de compte et création du compte. |
-| `connexion` | GET | Formulaire de connexion (redirige vers l'accueil si déjà connecté). |
-| `authentifier` | POST | Vérifie l'identifiant et le mot de passe, ouvre la session. |
-| `deconnexion` | POST | Ferme la session. |
-| `demandes-amis` | GET | Demandes d'amis reçues et envoyées. |
-| `ami-ajouter` | POST | Envoie une demande d'ami. |
-| `accepter-ami` | POST | Accepte une demande reçue. |
-| `confirmer-suppression-ami/{id}` | GET | Page de confirmation avant suppression. |
-| `supprimer-ami` | POST | Supprime la relation d'amitié. |
-
-Toute action d'écriture exige une requête `POST` accompagnée d'un jeton CSRF valide; sinon le routeur répond `405` ou `403`. Un identifiant non entier donne `400` et une action inconnue donne `404`.
-
-## Tests
-
-GitHub Actions construit l'image et exécute `php -l index.php` à chaque `push` et `pull_request`.
+The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
