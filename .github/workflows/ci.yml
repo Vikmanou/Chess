@@ -1,4 +1,4 @@
-name: CI
+name: Construire l'application Laravel
 
 on:
   push:
@@ -9,9 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-
-      - name: Construire l'image
+      - name: Construire l'image du commit
         run: docker build --pull -t app-php:${{ github.sha }} .
-
-      - name: Verifier la syntaxe PHP
-        run: docker run --rm app-php:${{ github.sha }} php -l index.php
+      - name: Vérifier la syntaxe PHP
+        run: docker run --rm app-php:${{ github.sha }} php -l public/index.php

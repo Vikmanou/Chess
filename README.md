@@ -2,7 +2,7 @@
 
 Ce projet vise à permettre à des personnes de jouer aux échecs contre l'ordinateur. Ce qui rend ce projet intéressant est sa capacité à calculer le ELO d'un joueur selon ses performances sans avoir à jouer contre une personne réelle.
 
-Depuis le chapitre 4, l'application est orientée objet : un contrôleur frontal unique (`index.php`) assemble les objets, un `Routeur` distribue les requêtes, les modèles héritent d'une classe `Modele` qui partage une seule connexion PDO, et la classe `Vue` centralise le rendu dans un gabarit commun.
+Depuis le chapitre 6, l'application est reconstruite avec Laravel 12 (PHP 8.2) dans Docker. L'ancienne application PHP MVC reste disponible sous l'étiquette `projet-chapitre-04`.
 
 ## Prérequis
 
@@ -10,14 +10,38 @@ Depuis le chapitre 4, l'application est orientée objet : un contrôleur frontal
 
 ## Installation
 
-```powershell
-Copy-Item .env.example .env
-docker compose up --build -d
-```
+1. Démarrer Docker Desktop et ouvrir un terminal à la racine du dépôt.
+2. Copier le fichier d'environnement et vérifier ses valeurs (`.env` reste hors de Git) :
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+3. Vérifier la configuration et démarrer les conteneurs :
+
+   ```powershell
+   docker compose config --quiet
+   docker compose up --build -d
+   ```
+
+4. Installer les dépendances, générer la clé de l'application et créer les tables :
+
+   ```powershell
+   docker compose exec app composer install
+   docker compose exec app php artisan key:generate
+   docker compose exec app php artisan migrate
+   ```
+
+5. Vérifier :
+
+   ```powershell
+   docker compose exec app php artisan migrate:status
+   docker compose ps
+   ```
 
 Ouvrir `http://localhost:8080`. MySQL est accessible sur `127.0.0.1:3307` (identifiants dans `.env`).
 
-Les comptes de démonstration (ex. `MagnusFan21`) utilisent le mot de passe `123`.
+Le `composer install` du `Dockerfile` crée `vendor/` dans l'image, mais le montage du dossier du projet le masque : il faut donc le relancer dans le conteneur. Ne pas régénérer `APP_KEY` à chaque démarrage.
 
 ### phpMyAdmin
 
@@ -29,53 +53,65 @@ Ouvrir `http://localhost:8081` et entrer les identifiants du `.env`.
 
 Le réseau s'appelle `<nom-du-dossier>_default` (vérifier avec `docker network ls`).
 
-Pour arrêter phpMyAdmin: `docker rm -f pma`.
+Pour arrêter phpMyAdmin : `docker rm -f pma`.
 
 ## Commandes
 
-- `docker compose down` : arrêter.
-- `docker compose down -v` : arrêter et supprimer la base.
-- `docker compose up --build -d` : reconstruire après une modification du `Dockerfile`.
+- `docker compose up -d` : démarrer.
+- `docker compose down` : arrêter (les données MySQL sont conservées dans le volume `laravel_mysql_data`).
+- `docker compose down -v` : arrêter et supprimer la base. Relancer ensuite `php artisan migrate`.
+- `docker compose up --build -d` : reconstruire après une modification du `Dockerfile` ou de la configuration Apache.
+- `docker compose exec app php artisan migrate:status` : afficher les migrations appliquées.
 
-## Organisation du code
+## Schéma de la base
 
-| Dossier | Rôle |
-| --- | --- |
-| `index.php` | Contrôleur frontal : charge les fichiers, instancie les objets et délègue au `Routeur`. |
-| `config/` | `database.php` crée la connexion PDO; `securite.php` fournit le jeton CSRF; `url.php` calcule le chemin de base et les redirections. |
-| `Routage/Routeur.php` | Déclare explicitement les actions permises, valide la méthode HTTP, le jeton CSRF et les identifiants. |
-| `Modeles/` | `Modele` (classe de base avec la connexion PDO partagée et `executer()`), puis `Joueur`, `Partie` et `Ami`. |
-| `Controleurs/` | `ControleurAccueil`, `ControleurJoueur`, `ControleurPartie`, `ControleurAmi`, `ControleurUtilisateur`, `ControleurErreur`. |
-| `Services/Authentification.php` | Démarre la session, conserve l'utilisateur connecté, régénère l'identifiant de session, déconnecte. |
-| `Vues/Vue.php` | Rend une vue partielle dans `Vues/gabarit.php`. Les vues ne contiennent ni SQL ni routage. |
-| `Vues/` | Vues partielles regroupées par ressource (`joueurs/`, `parties/`, `amis/`, `utilisateurs/`). |
+Les tables sont créées par les migrations de `database/migrations`, et non par des scripts SQL.
 
-La table `joueurs` sert à la fois de table des joueurs et de table des comptes utilisateurs; la classe `Joueur` est donc aussi le modèle du compte utilisateur (`trouverParIdentifiant()`, `creer()`, `modifier()`).
-
-## Routes disponibles
-
-| URL | Méthode | Description |
+| Table | Rôle | Clés étrangères (règle de suppression) |
 | --- | --- | --- |
-| `accueil` (ou `/`) | GET | Page d'accueil. |
-| `recits` | GET | Liste des récits utilisateur. |
-| `leaderboard` | GET | Classement des 10 meilleurs ELO. |
-| `joueur/{id}` | GET | Profil d'un joueur, ses parties et ses amis. |
-| `joueur-modifier/{id}` | GET | Formulaire de modification du profil, prérempli. |
-| `joueur-enregistrer` | POST | Valide et enregistre la modification du profil. |
-| `jouer` | GET | Choix de la difficulté du bot. |
-| `partie` | POST | Partie en cours pour l'ELO de bot choisi. |
-| `inscription` | GET, POST | Formulaire de création de compte et création du compte. |
-| `connexion` | GET | Formulaire de connexion (redirige vers l'accueil si déjà connecté). |
-| `authentifier` | POST | Vérifie l'identifiant et le mot de passe, ouvre la session. |
-| `deconnexion` | POST | Ferme la session. |
-| `demandes-amis` | GET | Demandes d'amis reçues et envoyées. |
-| `ami-ajouter` | POST | Envoie une demande d'ami. |
-| `accepter-ami` | POST | Accepte une demande reçue. |
-| `confirmer-suppression-ami/{id}` | GET | Page de confirmation avant suppression. |
-| `supprimer-ami` | POST | Supprime la relation d'amitié. |
+| `users` | Comptes des joueurs (`username`, `email`, `password`, `elo`). | — |
+| `games` | Parties entre deux joueurs. | `black_player_id`, `white_player_id` → `users` (RESTRICT) |
+| `elo_histories` | Évolution de l'ELO d'un joueur. | `user_id` → `users` (CASCADE), `game_id` → `games` (SET NULL) |
+| `friendships` | Demandes d'amis et amitiés. | `user_id`, `friend_id` → `users` (CASCADE) |
+| `favorites` | Parties favorites d'un joueur. | `user_id` → `users` (CASCADE), `game_id` → `games` (CASCADE) |
 
-Toute action d'écriture exige une requête `POST` accompagnée d'un jeton CSRF valide; sinon le routeur répond `405` ou `403`. Un identifiant non entier donne `400` et une action inconnue donne `404`.
+## Récits utilisateur
 
-## Tests
+1. En tant qu'utilisateur, je veux pouvoir jouer aux échecs contre l'ordinateur pour m'améliorer sans avoir besoin d'un adversaire humain.
+   - Une partie peut être lancée contre le bot depuis la page de jeu.
+   - Seuls les coups légaux sont acceptés.
+   - La partie se termine par un échec et mat, une nulle ou un abandon, et le résultat est enregistré.
+2. En tant qu'utilisateur, je veux pouvoir créer un compte pour accumuler mon ELO et le conserver entre les sessions.
+   - Le nom d'utilisateur et le courriel sont obligatoires et uniques.
+   - Le mot de passe est conservé uniquement sous forme hachée.
+   - Un nouveau compte commence avec un ELO de 1200.
+3. En tant qu'utilisateur, je veux pouvoir me connecter à mon compte pour retrouver mon ELO et mon historique de parties.
+   - Un identifiant ou un mot de passe invalide affiche un message d'erreur, sans préciser lequel est faux.
+   - Une connexion réussie ouvre une session et redirige vers l'accueil.
+   - L'utilisateur connecté peut se déconnecter.
+4. En tant qu'utilisateur, je veux pouvoir modifier mon profil pour corriger mon nom d'utilisateur et mon courriel sans créer un nouveau compte.
+   - Le formulaire est prérempli avec les valeurs actuelles.
+   - Le nom d'utilisateur et le courriel restent uniques après la modification.
+   - Seul le propriétaire du profil peut le modifier.
+5. En tant qu'utilisateur, je veux pouvoir choisir la difficulté du bot pour m'entraîner à mon niveau et progresser graduellement.
+   - Plusieurs niveaux de difficulté sont proposés avant la partie.
+   - Le niveau choisi détermine l'ELO du bot pour la partie.
+6. En tant qu'utilisateur, je veux que mon ELO soit calculé automatiquement après chaque partie pour avoir une mesure objective de mon niveau.
+   - L'ELO est mis à jour selon le résultat et l'ELO du bot.
+   - L'ELO avant et après la partie est enregistré dans l'historique.
+7. En tant qu'utilisateur, je veux pouvoir voir le classement général des joueurs pour savoir où je me situe sur la plateforme.
+   - Le classement affiche les 10 meilleurs joueurs, triés par ELO décroissant.
+   - Chaque nom mène au profil du joueur.
+8. En tant qu'utilisateur, je veux pouvoir voir mon profil pour suivre mon évolution ELO et mes statistiques personnelles.
+   - Le profil affiche l'ELO actuel et son évolution.
+   - Le profil affiche le nombre de parties jouées.
+9. En tant qu'utilisateur, je veux pouvoir voir le profil des autres utilisateurs pour consulter leur ELO et leurs statistiques.
+   - Le profil d'un autre joueur est accessible sans pouvoir le modifier.
+   - Un joueur inexistant affiche une erreur 404.
+10. En tant qu'utilisateur, je veux pouvoir voir l'historique de mes parties pour analyser mes performances et identifier mes erreurs.
+    - Les parties sont listées de la plus récente à la plus ancienne.
+    - Chaque partie indique l'adversaire, la date et le résultat.
 
-GitHub Actions construit l'image et exécute `php -l index.php` à chaque `push` et `pull_request`.
+## Intégration continue
+
+GitHub Actions construit l'image Laravel et exécute `php -l public/index.php` à chaque `push` et `pull_request`.
