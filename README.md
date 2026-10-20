@@ -69,7 +69,7 @@ Pour arrêter phpMyAdmin : `docker rm -f pma`.
 
 ## Données de démonstration
 
-`DatabaseSeeder` crée 15 joueurs (dont `MagnusFan21`), trois parties terminées par joueur avec l'évolution de son ELO, et une partie en cours. Le cas limite est `NouveauJoueur` : aucun historique ni partie, c'est donc le seul type de joueur qui peut être supprimé. Tous les comptes partagent le mot de passe de démonstration `password`.
+`DatabaseSeeder` crée 15 joueurs, dont `MagnusFan21`. Chacun des 14 autres joueurs a une partie terminée contre `MagnusFan21`, avec l'évolution de son ELO, et `MagnusFan21` a aussi une partie en cours. Le cas limite est `NouveauJoueur` : aucun historique ni partie, c'est donc le seul type de joueur qui peut être supprimé. Tous les comptes partagent le mot de passe de démonstration `password`.
 
 ## Routes principales
 
