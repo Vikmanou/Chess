@@ -23,16 +23,18 @@ class DatabaseSeeder extends Seeder
             'elo' => 2150,
         ]);
 
-        $joueurs = User::factory()->count(14)->create()->push($magnus);
+        $joueurs = User::factory()->count(14)->create();
 
         foreach ($joueurs as $joueur) {
-            Game::factory()
-                ->count(3)
-                ->has(EloHistory::factory()->state(['user_id' => $joueur->id]))
-                ->create([
-                    'white_player_id' => $joueur->id,
-                    'black_player_id' => fn () => $joueurs->except($joueur->id)->random()->id,
-                ]);
+            $partie = Game::factory()->create([
+                'white_player_id' => $joueur->id,
+                'black_player_id' => $magnus->id,
+            ]);
+
+            EloHistory::factory()->create([
+                'user_id' => $joueur->id,
+                'game_id' => $partie->id,
+            ]);
         }
 
         Game::factory()->enCours()->create([

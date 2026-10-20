@@ -14,13 +14,11 @@ class EloHistoryFactory extends Factory
 {
     public function definition(): array
     {
-        $eloAvant = fake()->numberBetween(800, 2400);
-
         return [
             'user_id' => User::factory(),
             'game_id' => Game::factory(),
-            'elo_before' => $eloAvant,
-            'elo_after' => $eloAvant + fake()->numberBetween(-20, 20),
+            'elo_before' => 1200,
+            'elo_after' => fake()->numberBetween(1180, 1220),
         ];
     }
 }

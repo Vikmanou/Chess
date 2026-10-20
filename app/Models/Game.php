@@ -2,10 +2,9 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Game extends Model
 {
@@ -29,10 +28,5 @@ class Game extends Model
     public function whitePlayer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'white_player_id');
-    }
-
-    public function eloHistories(): HasMany
-    {
-        return $this->hasMany(EloHistory::class);
     }
 }

@@ -4,7 +4,6 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -46,19 +45,11 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'elo' => 'integer',
         ];
     }
 
     public function eloHistories(): HasMany
     {
         return $this->hasMany(EloHistory::class);
-    }
-
-    public function games(): Builder
-    {
-        return Game::query()
-            ->where('black_player_id', $this->id)
-            ->orWhere('white_player_id', $this->id);
     }
 }
