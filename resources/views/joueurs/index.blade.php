@@ -12,6 +12,7 @@
     <nav>
         <a href="{{ route('joueurs.index') }}">Joueurs</a>
         <a href="{{ route('joueurs.create') }}">Créer un compte</a>
+        <a href="{{ route('recits') }}">Récits</a>
     </nav>
 
     @if (session('status'))

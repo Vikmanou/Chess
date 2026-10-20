@@ -7,4 +7,6 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+Route::view('/recits', 'recits')->name('recits');
+
 Route::resource('joueurs', JoueurController::class);
