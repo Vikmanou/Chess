@@ -22,6 +22,13 @@
     <p>Membre depuis : {{ $joueur->created_at->format('Y-m-d') }}</p>
     <p>Parties jouées : {{ $parties->count() }}</p>
 
+    <p><a href="{{ route('joueurs.edit', $joueur) }}">Modifier le profil</a></p>
+    <form method="post" action="{{ route('joueurs.destroy', $joueur) }}">
+        @csrf
+        @method('DELETE')
+        <button type="submit">Supprimer</button>
+    </form>
+
     <section>
         <h2>Évolution de l'ELO</h2>
 

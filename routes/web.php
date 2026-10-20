@@ -7,4 +7,4 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::resource('joueurs', JoueurController::class)->only(['index', 'show']);
+Route::resource('joueurs', JoueurController::class);
