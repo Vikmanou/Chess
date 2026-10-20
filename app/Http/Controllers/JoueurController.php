@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\CreerJoueurRequest;
 use App\Http\Requests\ModifierJoueurRequest;
+use App\Models\Game;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -13,9 +14,7 @@ class JoueurController extends Controller
     public function index(): View
     {
         $joueurs = User::query()
-            ->select('id', 'username', 'elo')
             ->orderByDesc('elo')
-            ->orderBy('username')
             ->paginate(10);
 
         return view('joueurs.index', compact('joueurs'));
@@ -36,13 +35,15 @@ class JoueurController extends Controller
 
     public function show(User $joueur): View
     {
-        $parties = $joueur->games()
+        $parties = Game::query()
             ->with('whitePlayer:id,username', 'blackPlayer:id,username')
+            ->where('white_player_id', $joueur->id)
+            ->orWhere('black_player_id', $joueur->id)
             ->latest('started_at')
             ->get();
 
         return view('joueurs.show', [
-            'joueur' => $joueur->load(['eloHistories' => fn ($requete) => $requete->latest()]),
+            'joueur' => $joueur->load('eloHistories'),
             'parties' => $parties,
         ]);
     }
@@ -62,7 +63,12 @@ class JoueurController extends Controller
 
     public function destroy(User $joueur): RedirectResponse
     {
-        if ($joueur->games()->exists()) {
+        $aDesParties = Game::query()
+            ->where('white_player_id', $joueur->id)
+            ->orWhere('black_player_id', $joueur->id)
+            ->exists();
+
+        if ($aDesParties) {
             return redirect()->route('joueurs.show', $joueur)
                 ->with('status', 'Un joueur ayant des parties ne peut pas être supprimé.');
         }

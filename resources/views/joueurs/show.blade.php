@@ -9,81 +9,36 @@
 </head>
 
 <body>
-    <nav>
-        <a href="{{ route('joueurs.index') }}">Retour au classement</a>
-    </nav>
-
-    @if (session('status'))
-        <p class="statut">{{ session('status') }}</p>
-    @endif
+    @if (session('status')) <p>{{ session('status') }}</p> @endif
 
     <h1>{{ $joueur->username }}</h1>
-    <p>ELO : <strong>{{ $joueur->elo }}</strong></p>
-    <p>Membre depuis : {{ $joueur->created_at->format('Y-m-d') }}</p>
+    <p>ELO : {{ $joueur->elo }}</p>
     <p>Parties jouées : {{ $parties->count() }}</p>
 
-    <p><a href="{{ route('joueurs.edit', $joueur) }}">Modifier le profil</a></p>
+    <p><a href="{{ route('joueurs.edit', $joueur) }}">Modifier</a></p>
     <form method="post" action="{{ route('joueurs.destroy', $joueur) }}">
         @csrf
         @method('DELETE')
         <button type="submit">Supprimer</button>
     </form>
 
-    <section>
-        <h2>Évolution de l'ELO</h2>
+    <h2>Évolution de l'ELO</h2>
+    @forelse ($joueur->eloHistories as $historique)
+        <p>{{ $historique->created_at }} : {{ $historique->elo_before }} → {{ $historique->elo_after }}</p>
+    @empty
+        <p>Aucune évolution enregistrée.</p>
+    @endforelse
 
-        @if ($joueur->eloHistories->isEmpty())
-            <p>Aucune évolution enregistrée.</p>
-        @else
-            <table>
-                <thead>
-                    <tr>
-                        <th>Date</th>
-                        <th>Avant</th>
-                        <th>Après</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($joueur->eloHistories as $historique)
-                        <tr>
-                            <td>{{ $historique->created_at->format('Y-m-d H:i') }}</td>
-                            <td>{{ $historique->elo_before }}</td>
-                            <td>{{ $historique->elo_after }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        @endif
-    </section>
-
-    <section>
-        <h2>Parties récentes</h2>
-
-        @if ($parties->isEmpty())
-            <p>Aucune partie jouée.</p>
-        @else
-            <table>
-                <thead>
-                    <tr>
-                        <th>Blanc</th>
-                        <th>Noir</th>
-                        <th>Début</th>
-                        <th>Fin</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($parties as $partie)
-                        <tr>
-                            <td>{{ $partie->whitePlayer->username }}</td>
-                            <td>{{ $partie->blackPlayer->username }}</td>
-                            <td>{{ $partie->started_at->format('Y-m-d H:i') }}</td>
-                            <td>{{ $partie->ended_at?->format('Y-m-d H:i') ?? 'En cours' }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        @endif
-    </section>
+    <h2>Parties récentes</h2>
+    @forelse ($parties as $partie)
+        <article>
+            <h3>{{ $partie->whitePlayer->username }} (blancs) contre {{ $partie->blackPlayer->username }} (noirs)</h3>
+            <p>Début : {{ $partie->started_at }}</p>
+            <p>Fin : {{ $partie->ended_at ?? 'En cours' }}</p>
+        </article>
+    @empty
+        <p>Aucune partie jouée.</p>
+    @endforelse
 </body>
 
 </html>

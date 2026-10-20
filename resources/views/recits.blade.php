@@ -9,12 +9,6 @@
 </head>
 
 <body>
-    <nav>
-        <a href="{{ route('joueurs.index') }}">Joueurs</a>
-        <a href="{{ route('joueurs.create') }}">Créer un compte</a>
-        <a href="{{ route('recits') }}">Récits</a>
-    </nav>
-
     <h1>Récits utilisateur (user stories)</h1>
 
     <ol>

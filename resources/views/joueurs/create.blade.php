@@ -9,10 +9,6 @@
 </head>
 
 <body>
-    <nav>
-        <a href="{{ route('joueurs.index') }}">Retour au classement</a>
-    </nav>
-
     <h1>Créer un compte</h1>
     <form method="post" action="{{ route('joueurs.store') }}">
         @include('joueurs._form', ['joueur' => null])

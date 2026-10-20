@@ -9,10 +9,6 @@
 </head>
 
 <body>
-    <nav>
-        <a href="{{ route('joueurs.show', $joueur) }}">Retour au profil</a>
-    </nav>
-
     <h1>Modifier le profil</h1>
     <form method="post" action="{{ route('joueurs.update', $joueur) }}">
         @method('PATCH')

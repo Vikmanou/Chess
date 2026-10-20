@@ -9,40 +9,19 @@
 </head>
 
 <body>
-    <nav>
-        <a href="{{ route('joueurs.index') }}">Joueurs</a>
-        <a href="{{ route('joueurs.create') }}">Créer un compte</a>
-        <a href="{{ route('recits') }}">Récits</a>
-    </nav>
-
-    @if (session('status'))
-        <p class="statut">{{ session('status') }}</p>
-    @endif
+    @if (session('status')) <p>{{ session('status') }}</p> @endif
 
     <h1>Classement des joueurs</h1>
+    <p><a href="{{ route('joueurs.create') }}">Créer un compte</a></p>
 
-    @if ($joueurs->isEmpty())
+    @forelse ($joueurs as $joueur)
+        <article>
+            <h2><a href="{{ route('joueurs.show', $joueur) }}">{{ $joueur->username }}</a></h2>
+            <p>ELO : {{ $joueur->elo }}</p>
+        </article>
+    @empty
         <p>Aucun joueur inscrit.</p>
-    @else
-        <table>
-            <thead>
-                <tr>
-                    <th>Rang</th>
-                    <th>Joueur</th>
-                    <th>ELO</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach ($joueurs as $joueur)
-                    <tr>
-                        <td>{{ $joueurs->firstItem() + $loop->index }}</td>
-                        <td><a href="{{ route('joueurs.show', $joueur) }}">{{ $joueur->username }}</a></td>
-                        <td>{{ $joueur->elo }}</td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-    @endif
+    @endforelse
 
     {{ $joueurs->links() }}
 </body>
