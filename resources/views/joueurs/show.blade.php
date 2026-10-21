@@ -13,7 +13,7 @@
 
     <h1>{{ $joueur->username }}</h1>
     <p>ELO : {{ $joueur->elo }}</p>
-    <p>Parties jouées : {{ $parties->count() }}</p>
+    <p>Parties jouées : {{ $parties->whereNotNull('ended_at')->count() }}</p>
 
     <p><a href="{{ route('joueurs.edit', $joueur) }}">Modifier</a></p>
     <form method="post" action="{{ route('joueurs.destroy', $joueur) }}">

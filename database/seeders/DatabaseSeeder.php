@@ -34,6 +34,8 @@ class DatabaseSeeder extends Seeder
             EloHistory::factory()->create([
                 'user_id' => $joueur->id,
                 'game_id' => $partie->id,
+                'elo_before' => $joueur->elo - 12,
+                'elo_after' => $joueur->elo,
             ]);
         }
 

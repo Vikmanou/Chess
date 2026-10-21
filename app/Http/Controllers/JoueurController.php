@@ -15,6 +15,7 @@ class JoueurController extends Controller
     {
         $joueurs = User::query()
             ->orderByDesc('elo')
+            ->orderBy('id')
             ->paginate(10);
 
         return view('joueurs.index', compact('joueurs'));

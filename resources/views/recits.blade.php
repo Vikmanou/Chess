@@ -61,7 +61,7 @@
         <li>
             <strong>Complété</strong> - En tant qu'utilisateur, je veux pouvoir voir le classement général des joueurs pour savoir où je me situe sur la plateforme.
             <ul>
-                <li>Le classement affiche les 10 meilleurs joueurs, triés par ELO décroissant.</li>
+                <li>Le classement affiche les joueurs par ELO décroissant, avec les 10 meilleurs sur la première page.</li>
                 <li>Chaque nom mène au profil du joueur.</li>
             </ul>
         </li>

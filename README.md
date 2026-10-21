@@ -69,7 +69,7 @@ Pour arrêter phpMyAdmin : `docker rm -f pma`.
 
 ## Données de démonstration
 
-`DatabaseSeeder` crée 15 joueurs, dont `MagnusFan21`. Chacun des 14 autres joueurs a une partie terminée contre `MagnusFan21`, avec l'évolution de son ELO, et `MagnusFan21` a aussi une partie en cours. Le cas limite est `NouveauJoueur` : aucun historique ni partie, c'est donc le seul type de joueur qui peut être supprimé. Tous les comptes partagent le mot de passe de démonstration `password`.
+`DatabaseSeeder` crée 16 joueurs : `MagnusFan21`, 14 adversaires et `NouveauJoueur`. Chacun des 14 adversaires a une partie terminée contre `MagnusFan21`, avec un historique dont l'ELO final correspond à son ELO actuel. `MagnusFan21` a aussi une partie en cours. Le cas limite est `NouveauJoueur` : il n'a ni historique ni partie et peut donc être supprimé, comme tout autre joueur sans partie. Tous les comptes partagent le mot de passe de démonstration `password`.
 
 ## Routes principales
 
@@ -85,6 +85,8 @@ Pour arrêter phpMyAdmin : `docker rm -f pma`.
 | `/recits` | GET | — | Page des récits utilisateur. |
 
 Les écritures passent par des formulaires `POST` avec `@csrf` (et `@method` pour `PATCH`/`DELETE`); aucune n'utilise `GET`. Le courriel n'est pas affiché sur le profil public. Chaque opération n'effectue qu'une seule écriture, donc aucune transaction n'est nécessaire.
+
+Les formulaires de modification et de suppression sont accessibles sans authentification dans cette démonstration locale du chapitre 7. Les droits du propriétaire devront être vérifiés avant toute mise en ligne publique, au chapitre 9.
 
 ## Schéma de la base
 
@@ -125,7 +127,7 @@ Les récits sont aussi affichés sur la page `/recits`. Le récit 11 ajoute la s
    - L'ELO est mis à jour selon le résultat et l'ELO du bot.
    - L'ELO avant et après la partie est enregistré dans l'historique.
 7. **Complété** - En tant qu'utilisateur, je veux pouvoir voir le classement général des joueurs pour savoir où je me situe sur la plateforme.
-   - Le classement affiche les 10 meilleurs joueurs, triés par ELO décroissant.
+   - Le classement affiche les joueurs par ELO décroissant, avec les 10 meilleurs sur la première page.
    - Chaque nom mène au profil du joueur.
 8. **Complété** - En tant qu'utilisateur, je veux pouvoir voir mon profil pour suivre mon évolution ELO et mes statistiques personnelles.
    - Le profil affiche l'ELO actuel et son évolution.
