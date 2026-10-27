@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Models\EloHistory;
+use App\Models\Game;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -15,11 +17,37 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $magnus = User::factory()->create([
+            'username' => 'MagnusFan21',
+            'email' => 'magnus@example.test',
+            'elo' => 2150,
+        ]);
+
+        $joueurs = User::factory()->count(14)->create();
+
+        foreach ($joueurs as $joueur) {
+            $partie = Game::factory()->create([
+                'white_player_id' => $joueur->id,
+                'black_player_id' => $magnus->id,
+            ]);
+
+            EloHistory::factory()->create([
+                'user_id' => $joueur->id,
+                'game_id' => $partie->id,
+                'elo_before' => $joueur->elo - 12,
+                'elo_after' => $joueur->elo,
+            ]);
+        }
+
+        Game::factory()->enCours()->create([
+            'white_player_id' => $magnus->id,
+            'black_player_id' => $joueurs->first()->id,
+        ]);
 
         User::factory()->create([
-            'username' => 'TestUser',
-            'email' => 'test@example.com',
+            'username' => 'NouveauJoueur',
+            'email' => 'nouveau@example.test',
+            'elo' => 1200,
         ]);
     }
 }
