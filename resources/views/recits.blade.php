@@ -36,7 +36,6 @@
                 <li>Le formulaire est prérempli avec les valeurs actuelles.</li>
                 <li>Le nom d'utilisateur et le courriel restent uniques après la modification.</li>
                 <li>Seul le propriétaire du profil peut le modifier.</li>
-                <li>Une photo facultative JPEG, PNG ou WebP (2 048 Kio maximum) peut être ajoutée, conservée, remplacée ou supprimée seule.</li>
             </ul>
         </li>
         <li>

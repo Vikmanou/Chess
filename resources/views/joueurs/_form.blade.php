@@ -4,7 +4,7 @@
 @error('username') <p>{{ $message }}</p> @enderror
 
 <label for="email">{{ __('interface.email') }}</label>
-<input id="email" name="email" type="email" value="{{ old('email', $joueur?->email) }}">
+<input id="email" name="email" value="{{ old('email', $joueur?->email) }}">
 @error('email') <p>{{ $message }}</p> @enderror
 
 @if ($joueur === null)
