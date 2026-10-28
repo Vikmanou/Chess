@@ -44,6 +44,6 @@ return [
     'results' => ':count résultat(s).',
     'search_error' => 'Recherche temporairement indisponible.',
     'search_invalid' => 'Vérifiez le terme (2 à 50 caractères) et la plage d’ELO.',
-    'search_player' => ':username — ELO : :elo',
+    'search_player' => ':username, ELO : :elo',
     'completed' => 'Complété',
 ];

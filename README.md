@@ -86,7 +86,7 @@ Pour arrêter phpMyAdmin : `docker rm -f pma`.
 | `/joueurs/{joueur}/edit` | GET | `edit` | Formulaire de modification prérempli. |
 | `/joueurs/{joueur}` | PATCH | `update` | Valide (`ModifierJoueurRequest`) et modifie le profil. |
 | `/joueurs/{joueur}` | DELETE | `destroy` | Supprime le joueur, ou refuse s'il a des parties. |
-| `/recits` | GET | — | Page des récits utilisateur. |
+| `/recits` | GET | - | Page des récits utilisateur. |
 
 Les écritures passent par des formulaires `POST` avec `@csrf` (et `@method` pour `PATCH`/`DELETE`); aucune n'utilise `GET`. Le courriel n'est pas affiché sur le profil public. Chaque opération n'effectue qu'une seule écriture, donc aucune transaction n'est nécessaire.
 
@@ -98,7 +98,7 @@ Les tables sont créées par les migrations de `database/migrations`, et non par
 
 | Table | Rôle | Clés étrangères (règle de suppression) |
 | --- | --- | --- |
-| `users` | Comptes des joueurs (`username`, `email`, `password`, `elo`). | — |
+| `users` | Comptes des joueurs (`username`, `email`, `password`, `elo`). | - |
 | `games` | Parties entre deux joueurs. | `black_player_id`, `white_player_id` → `users` (RESTRICT) |
 | `elo_histories` | Évolution de l'ELO d'un joueur. | `user_id` → `users` (CASCADE), `game_id` → `games` (SET NULL) |
 | `friendships` | Demandes d'amis et amitiés. | `user_id`, `friend_id` → `users` (CASCADE) |

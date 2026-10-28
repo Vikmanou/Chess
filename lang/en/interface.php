@@ -44,6 +44,6 @@ return [
     'results' => ':count result(s).',
     'search_error' => 'Search is temporarily unavailable.',
     'search_invalid' => 'Check the search term (2 to 50 characters) and ELO range.',
-    'search_player' => ':username — ELO: :elo',
+    'search_player' => ':username, ELO: :elo',
     'completed' => 'Completed',
 ];
