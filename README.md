@@ -19,6 +19,10 @@ Depuis le chapitre 7, la ressource des joueurs est reconstruite avec Eloquent, u
    Copy-Item .env.example .env
    ```
 
+   ```bash
+   cp ./env.example .env
+   ```
+
 3. Vérifier la configuration et démarrer les conteneurs :
 
    ```powershell
