@@ -11,4 +11,7 @@ Route::get('/recits', function () {
     return view('recits');
 });
 
+Route::delete('/joueurs/{joueur}/image', [JoueurController::class, 'destroyImage'])
+    ->name('joueurs.image.destroy');
+
 Route::resource('joueurs', JoueurController::class);

@@ -12,6 +12,9 @@
     @if (session('status')) <p>{{ session('status') }}</p> @endif
 
     <h1>{{ $joueur->username }}</h1>
+    @if ($joueur->image_path)
+        <img class="profile-image" src="{{ Storage::disk('public')->url($joueur->image_path) }}" alt="Photo de profil de {{ $joueur->username }}">
+    @endif
     <p>ELO : {{ $joueur->elo }}</p>
     <p>Parties jouées : {{ $parties->whereNotNull('ended_at')->count() }}</p>
 

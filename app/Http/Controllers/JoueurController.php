@@ -8,6 +8,8 @@ use App\Models\Game;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Storage;
+use Throwable;
 
 class JoueurController extends Controller
 {
@@ -28,7 +30,20 @@ class JoueurController extends Controller
 
     public function store(CreerJoueurRequest $request): RedirectResponse
     {
-        $joueur = User::create($request->validated());
+        $data = $request->safe()->except('image');
+        $path = $request->file('image')?->store('joueurs', 'public');
+
+        try {
+            $joueur = User::create([
+                ...$data,
+                'image_path' => $path,
+            ]);
+        } catch (Throwable $exception) {
+            if ($path) {
+                Storage::disk('public')->delete($path);
+            }
+            throw $exception;
+        }
 
         return redirect()->route('joueurs.show', $joueur)
             ->with('status', 'Joueur créé.');
@@ -56,7 +71,25 @@ class JoueurController extends Controller
 
     public function update(ModifierJoueurRequest $request, User $joueur): RedirectResponse
     {
-        $joueur->update($request->validated());
+        $data = $request->safe()->except('image');
+        $newPath = $request->file('image')?->store('joueurs', 'public');
+        $oldPath = $joueur->image_path;
+
+        try {
+            $joueur->update([
+                ...$data,
+                ...($newPath ? ['image_path' => $newPath] : []),
+            ]);
+        } catch (Throwable $exception) {
+            if ($newPath) {
+                Storage::disk('public')->delete($newPath);
+            }
+            throw $exception;
+        }
+
+        if ($newPath && $oldPath) {
+            Storage::disk('public')->delete($oldPath);
+        }
 
         return redirect()->route('joueurs.show', $joueur)
             ->with('status', 'Profil modifié.');
@@ -74,9 +107,27 @@ class JoueurController extends Controller
                 ->with('status', 'Un joueur ayant des parties ne peut pas être supprimé.');
         }
 
+        $path = $joueur->image_path;
         $joueur->delete();
+
+        if ($path) {
+            Storage::disk('public')->delete($path);
+        }
 
         return redirect()->route('joueurs.index')
             ->with('status', 'Joueur supprimé.');
+    }
+
+    public function destroyImage(User $joueur): RedirectResponse
+    {
+        $path = $joueur->image_path;
+        $joueur->update(['image_path' => null]);
+
+        if ($path) {
+            Storage::disk('public')->delete($path);
+        }
+
+        return redirect()->route('joueurs.edit', $joueur)
+            ->with('status', 'Photo de profil supprimée.');
     }
 }

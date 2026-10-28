@@ -13,4 +13,14 @@
     @error('password') <p>{{ $message }}</p> @enderror
 @endif
 
+<label for="image">Photo de profil (facultative)</label>
+<input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="image-help">
+<p id="image-help">JPEG, PNG ou WebP, 2 048 Kio maximum. Sans nouveau fichier, la photo actuelle est conservée.</p>
+@error('image') <p>{{ $message }}</p> @enderror
+
+@if ($joueur?->image_path)
+    <img class="profile-image" src="{{ Storage::disk('public')->url($joueur->image_path) }}" alt="Photo de profil de {{ $joueur->username }}">
+    <button type="submit" form="delete-image">🗑 Supprimer la photo</button>
+@endif
+
 <button type="submit">Enregistrer</button>

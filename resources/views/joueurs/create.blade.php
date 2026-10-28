@@ -10,7 +10,7 @@
 
 <body>
     <h1>Créer un compte</h1>
-    <form method="post" action="{{ route('joueurs.store') }}">
+    <form method="post" action="{{ route('joueurs.store') }}" enctype="multipart/form-data">
         @include('joueurs._form', ['joueur' => null])
     </form>
 </body>

@@ -17,6 +17,7 @@ class ModifierJoueurRequest extends FormRequest
         return [
             'username' => ['required', 'string', 'min:3', 'max:50', Rule::unique('users')->ignore($this->route('joueur'))],
             'email' => ['required', 'email', 'max:100', Rule::unique('users')->ignore($this->route('joueur'))],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
 }
