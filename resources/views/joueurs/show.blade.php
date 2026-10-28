@@ -1,47 +1,38 @@
-<!DOCTYPE html>
-<html lang="fr">
+@extends('layouts.app')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-    <title>{{ $joueur->username }}</title>
-</head>
+@section('title', $joueur->username)
 
-<body>
-    @if (session('status')) <p>{{ session('status') }}</p> @endif
+@section('content')
 
-    <h1>{{ $joueur->username }}</h1>
-    @if ($joueur->image_path)
-        <img class="profile-image" src="{{ Storage::disk('public')->url($joueur->image_path) }}" alt="Photo de profil de {{ $joueur->username }}">
-    @endif
-    <p>ELO : {{ $joueur->elo }}</p>
-    <p>Parties jouées : {{ $parties->whereNotNull('ended_at')->count() }}</p>
+<h1>{{ $joueur->username }}</h1>
+@if ($joueur->image_path)
+    <img class="profile-image" src="{{ Storage::disk('public')->url($joueur->image_path) }}" alt="{{ __('interface.image_alt', ['username' => $joueur->username]) }}">
+@endif
+<p>ELO : {{ $joueur->elo }}</p>
+<p>{{ __('interface.games_played', ['count' => $parties->whereNotNull('ended_at')->count()]) }}</p>
 
-    <p><a href="{{ route('joueurs.edit', $joueur) }}">Modifier</a></p>
-    <form method="post" action="{{ route('joueurs.destroy', $joueur) }}">
-        @csrf
-        @method('DELETE')
-        <button type="submit">Supprimer</button>
-    </form>
+<p><a href="{{ route('joueurs.edit', $joueur) }}">{{ __('interface.edit') }}</a></p>
+<form method="post" action="{{ route('joueurs.destroy', $joueur) }}">
+    @csrf
+    @method('DELETE')
+    <button type="submit">{{ __('interface.delete') }}</button>
+</form>
 
-    <h2>Évolution de l'ELO</h2>
-    @forelse ($joueur->eloHistories as $historique)
-        <p>{{ $historique->created_at }} : {{ $historique->elo_before }} → {{ $historique->elo_after }}</p>
-    @empty
-        <p>Aucune évolution enregistrée.</p>
-    @endforelse
+<h2>{{ __('interface.elo_history') }}</h2>
+@forelse ($joueur->eloHistories as $historique)
+    <p>{{ $historique->created_at }} : {{ $historique->elo_before }} → {{ $historique->elo_after }}</p>
+@empty
+    <p>{{ __('interface.no_elo_history') }}</p>
+@endforelse
 
-    <h2>Parties récentes</h2>
-    @forelse ($parties as $partie)
-        <article>
-            <h3>{{ $partie->whitePlayer->username }} (blancs) contre {{ $partie->blackPlayer->username }} (noirs)</h3>
-            <p>Début : {{ $partie->started_at }}</p>
-            <p>Fin : {{ $partie->ended_at ?? 'En cours' }}</p>
-        </article>
-    @empty
-        <p>Aucune partie jouée.</p>
-    @endforelse
-</body>
-
-</html>
+<h2>{{ __('interface.recent_games') }}</h2>
+@forelse ($parties as $partie)
+    <article>
+        <h3>{{ __('interface.game_players', ['white' => $partie->whitePlayer->username, 'black' => $partie->blackPlayer->username]) }}</h3>
+        <p>{{ __('interface.game_start', ['date' => $partie->started_at]) }}</p>
+        <p>{{ __('interface.game_end', ['date' => $partie->ended_at ?? __('interface.in_progress')]) }}</p>
+    </article>
+@empty
+    <p>{{ __('interface.no_games') }}</p>
+@endforelse
+@endsection

@@ -46,7 +46,7 @@ class JoueurController extends Controller
         }
 
         return redirect()->route('joueurs.show', $joueur)
-            ->with('status', 'Joueur créé.');
+            ->with('status', __('interface.player_created'));
     }
 
     public function show(User $joueur): View
@@ -92,7 +92,7 @@ class JoueurController extends Controller
         }
 
         return redirect()->route('joueurs.show', $joueur)
-            ->with('status', 'Profil modifié.');
+            ->with('status', __('interface.profile_updated'));
     }
 
     public function destroy(User $joueur): RedirectResponse
@@ -104,7 +104,7 @@ class JoueurController extends Controller
 
         if ($aDesParties) {
             return redirect()->route('joueurs.show', $joueur)
-                ->with('status', 'Un joueur ayant des parties ne peut pas être supprimé.');
+                ->with('status', __('interface.player_has_games'));
         }
 
         $path = $joueur->image_path;
@@ -115,7 +115,7 @@ class JoueurController extends Controller
         }
 
         return redirect()->route('joueurs.index')
-            ->with('status', 'Joueur supprimé.');
+            ->with('status', __('interface.player_deleted'));
     }
 
     public function destroyImage(User $joueur): RedirectResponse
@@ -128,6 +128,6 @@ class JoueurController extends Controller
         }
 
         return redirect()->route('joueurs.edit', $joueur)
-            ->with('status', 'Photo de profil supprimée.');
+            ->with('status', __('interface.image_deleted'));
     }
 }

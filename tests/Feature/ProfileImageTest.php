@@ -22,6 +22,15 @@ class ProfileImageTest extends TestCase
         ));
     }
 
+    private function upload(string $name, string $content): UploadedFile
+    {
+        $path = tempnam(sys_get_temp_dir(), 'chess-upload-');
+        file_put_contents($path, $content);
+        $this->beforeApplicationDestroyed(fn () => unlink($path));
+
+        return new UploadedFile($path, $name, null, null, true);
+    }
+
     public function test_creation_stores_an_optional_image_and_displays_it_on_the_profile_and_edit_page(): void
     {
         Storage::fake('public');
@@ -73,8 +82,8 @@ class ProfileImageTest extends TestCase
         $oldPath = $this->image()->store('joueurs', 'public');
         $joueur = User::factory()->create(['image_path' => $oldPath]);
         $invalidFiles = [
-            UploadedFile::fake()->createWithContent('fake.png', 'This is not an image.'),
-            UploadedFile::fake()->createWithContent('avatar.svg', '<svg xmlns="http://www.w3.org/2000/svg"></svg>'),
+            $this->upload('fake.png', 'This is not an image.'),
+            $this->upload('avatar.svg', '<svg xmlns="http://www.w3.org/2000/svg"></svg>'),
             $this->image()->size(2049),
         ];
 

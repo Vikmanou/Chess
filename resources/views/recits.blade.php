@@ -1,15 +1,9 @@
-<!DOCTYPE html>
-<html lang="fr">
+@extends('layouts.app')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-    <title>Récits utilisateur</title>
-</head>
+@section('title', __('interface.stories'))
 
-<body>
-    <h1>Récits utilisateur (user stories)</h1>
+@section('content')
+    <h1>{{ __('interface.stories') }}</h1>
 
     <ol>
         <li>
@@ -21,7 +15,7 @@
             </ul>
         </li>
         <li>
-            <strong>Complété</strong> - En tant qu'utilisateur, je veux pouvoir créer un compte pour accumuler mon ELO et le conserver entre les sessions.
+            <strong>{{ __('interface.completed') }}</strong> - En tant qu'utilisateur, je veux pouvoir créer un compte pour accumuler mon ELO et le conserver entre les sessions.
             <ul>
                 <li>Le nom d'utilisateur et le courriel sont obligatoires et uniques.</li>
                 <li>Le mot de passe est conservé uniquement sous forme hachée.</li>
@@ -42,6 +36,7 @@
                 <li>Le formulaire est prérempli avec les valeurs actuelles.</li>
                 <li>Le nom d'utilisateur et le courriel restent uniques après la modification.</li>
                 <li>Seul le propriétaire du profil peut le modifier.</li>
+                <li>Une photo facultative JPEG, PNG ou WebP (2 048 Kio maximum) peut être ajoutée, conservée, remplacée ou supprimée seule.</li>
             </ul>
         </li>
         <li>
@@ -59,14 +54,14 @@
             </ul>
         </li>
         <li>
-            <strong>Complété</strong> - En tant qu'utilisateur, je veux pouvoir voir le classement général des joueurs pour savoir où je me situe sur la plateforme.
+            <strong>{{ __('interface.completed') }}</strong> - En tant qu'utilisateur, je veux pouvoir voir le classement général des joueurs pour savoir où je me situe sur la plateforme.
             <ul>
                 <li>Le classement affiche les joueurs par ELO décroissant, avec les 10 meilleurs sur la première page.</li>
                 <li>Chaque nom mène au profil du joueur.</li>
             </ul>
         </li>
         <li>
-            <strong>Complété</strong> - En tant qu'utilisateur, je veux pouvoir voir mon profil pour suivre mon évolution ELO et mes statistiques personnelles.
+            <strong>{{ __('interface.completed') }}</strong> - En tant qu'utilisateur, je veux pouvoir voir mon profil pour suivre mon évolution ELO et mes statistiques personnelles.
             <ul>
                 <li>Le profil affiche l'ELO actuel et son évolution.</li>
                 <li>Le profil affiche le nombre de parties jouées.</li>
@@ -87,7 +82,7 @@
             </ul>
         </li>
         <li>
-            <strong>Complété</strong> - En tant qu'utilisateur, je veux pouvoir supprimer un compte pour retirer un joueur qui n'a jamais joué.
+            <strong>{{ __('interface.completed') }}</strong> - En tant qu'utilisateur, je veux pouvoir supprimer un compte pour retirer un joueur qui n'a jamais joué.
             <ul>
                 <li>La suppression se fait par un formulaire (méthode DELETE), jamais par un lien GET.</li>
                 <li>Un joueur ayant des parties ne peut pas être supprimé, afin de conserver l'historique de ses adversaires.</li>
@@ -95,6 +90,4 @@
             </ul>
         </li>
     </ol>
-</body>
-
-</html>
+@endsection
