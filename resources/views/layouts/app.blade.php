@@ -10,9 +10,15 @@
 <body>
     <header>
         <nav aria-label="{{ __('interface.navigation') }}">
-            <a href="{{ url('/') }}">{{ __('interface.app_name') }}</a>
+            <a href="{{ route('home') }}">{{ __('interface.app_name') }}</a>
             <a href="{{ route('joueurs.index') }}">{{ __('interface.players') }}</a>
             <a href="{{ url('/recits') }}">{{ __('interface.stories') }}</a>
+            @auth
+                <a href="{{ route('account.show') }}">{{ __('interface.account') }}</a>
+            @endauth
+            @if (auth()->user()?->role === \App\Models\User::ROLE_MANAGER)
+                <a href="{{ route('admin.index') }}">{{ __('interface.administration') }}</a>
+            @endif
             @guest
                 <a href="{{ route('login') }}">{{ __('interface.login') }}</a>
                 <a href="{{ route('register') }}">{{ __('interface.register') }}</a>

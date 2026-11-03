@@ -1,16 +1,17 @@
 <?php
 
+use App\Http\Controllers\AdministrationController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CompteController;
 use App\Http\Controllers\InscriptionController;
 use App\Http\Controllers\JoueurController;
 use App\Http\Controllers\RechercheJoueurController;
+use App\Http\Middleware\EnsureManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\Rule;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', [JoueurController::class, 'index'])->name('home');
 
 Route::get('/recits', function () {
     return view('recits');
@@ -43,6 +44,14 @@ Route::post('/connexion', [AuthController::class, 'login'])
     ->middleware(['guest', 'throttle:6,1'])->name('login.store');
 Route::post('/deconnexion', [AuthController::class, 'logout'])
     ->middleware('auth')->name('logout');
+
+Route::get('/compte', [CompteController::class, 'show'])
+    ->middleware('auth')->name('account.show');
+
+Route::middleware(['auth', EnsureManager::class])->group(function () {
+    Route::get('/administration', [AdministrationController::class, 'index'])
+        ->name('admin.index');
+});
 
 Route::resource('joueurs', JoueurController::class)
     ->except(['create', 'store']);

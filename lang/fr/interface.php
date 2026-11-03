@@ -53,4 +53,11 @@ return [
     'invalid_credentials' => 'Identifiants invalides.',
     'recaptcha_unavailable' => 'Vérification indisponible. Réessayez.',
     'recaptcha_failed' => 'Veuillez refaire la vérification.',
+    'account' => 'Mon compte',
+    'account_title' => 'Mon compte : :username',
+    'role' => 'Rôle',
+    'role_member' => 'Membre',
+    'role_manager' => 'Responsable',
+    'administration' => 'Administration',
+    'accounts' => 'Comptes',
 ];
