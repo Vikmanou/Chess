@@ -51,4 +51,6 @@ return [
     'email_confirmation' => 'Confirm email',
     'password_confirmation' => 'Confirm password',
     'invalid_credentials' => 'Invalid credentials.',
+    'recaptcha_unavailable' => 'Verification unavailable. Please try again.',
+    'recaptcha_failed' => 'Please complete the verification again.',
 ];

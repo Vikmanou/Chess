@@ -51,4 +51,6 @@ return [
     'email_confirmation' => 'Confirmer le courriel',
     'password_confirmation' => 'Confirmer le mot de passe',
     'invalid_credentials' => 'Identifiants invalides.',
+    'recaptcha_unavailable' => 'Vérification indisponible. Réessayez.',
+    'recaptcha_failed' => 'Veuillez refaire la vérification.',
 ];

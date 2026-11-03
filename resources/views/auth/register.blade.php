@@ -24,6 +24,13 @@
     <label for="password_confirmation">{{ __('interface.password_confirmation') }}</label>
     <input id="password_confirmation" name="password_confirmation" type="password" required>
 
+    <div class="g-recaptcha" data-sitekey="{{ config('services.recaptcha.site_key') }}"></div>
+    @error('g-recaptcha-response') <p>{{ $message }}</p> @enderror
+
     <button type="submit">{{ __('interface.create_account') }}</button>
 </form>
 @endsection
+
+@push('scripts')
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+@endpush
