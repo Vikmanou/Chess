@@ -6,6 +6,8 @@ Depuis le chapitre 6, l'application est reconstruite avec Laravel 12 (PHP 8.2) d
 
 Depuis le chapitre 7, la ressource des joueurs est reconstruite avec Eloquent, un contrôleur de ressource et Blade : classement paginé, profil, création, modification et suppression.
 
+Depuis le chapitre 9, l'application gère les comptes : inscription protégée par reCAPTCHA v2, connexion, déconnexion, page « Mon compte », section réservée au responsable et modification d'un profil réservée à son propriétaire.
+
 ## Prérequis
 
 - Docker Desktop
@@ -29,6 +31,8 @@ Depuis le chapitre 7, la ressource des joueurs est reconstruite avec Eloquent, u
    docker compose config --quiet
    docker compose up --build -d
    ```
+
+   Créer une paire de clés dans la [console reCAPTCHA](https://www.google.com/recaptcha/admin/create) : Challenge (v2), case « I'm not a robot », domaine `localhost`. Inscrire les valeurs dans `RECAPTCHA_SITE_KEY` et `RECAPTCHA_SECRET_KEY` du `.env`. Dans `.env.example`, ces noms restent sans valeur.
 
 4. Installer les dépendances, générer la clé de l'application, créer les tables et insérer les données de démonstration :
 
@@ -73,24 +77,41 @@ Pour arrêter phpMyAdmin : `docker rm -f pma`.
 
 ## Données de démonstration
 
-`DatabaseSeeder` crée 16 joueurs : `MagnusFan21`, 14 adversaires et `NouveauJoueur`. Chacun des 14 adversaires a une partie terminée contre `MagnusFan21`, avec un historique dont l'ELO final correspond à son ELO actuel. `MagnusFan21` a aussi une partie en cours. Le cas limite est `NouveauJoueur` : il n'a ni historique ni partie et peut donc être supprimé, comme tout autre joueur sans partie. Tous les comptes partagent le mot de passe de démonstration `password`.
+`DatabaseSeeder` crée 16 joueurs : `MagnusFan21`, 14 adversaires et `NouveauJoueur`. Chacun des 14 adversaires a une partie terminée contre `MagnusFan21`, avec un historique dont l'ELO final correspond à son ELO actuel. `MagnusFan21` a aussi une partie en cours. Le cas limite est `NouveauJoueur` : il n'a ni historique ni partie et peut donc être supprimé par son propriétaire, comme tout autre joueur sans partie. Tous les comptes partagent le mot de passe de démonstration `password`.
+
+| Compte | Courriel | Rôle |
+| --- | --- | --- |
+| `MagnusFan21` | `magnus@example.test` | Responsable (`manager`) |
+| `NouveauJoueur` | `nouveau@example.test` | Membre (`member`) |
+
+Un compte créé par l'inscription reçoit toujours le rôle `member`. La colonne `role` n'est pas dans `$fillable` et le formulaire ne propose aucun choix de rôle.
 
 ## Routes principales
 
 | URL | Méthode | Contrôleur | Description |
 | --- | --- | --- | --- |
-| `/joueurs` | GET | `index` | Classement paginé des joueurs (10 par page, ELO décroissant). |
-| `/joueurs/create` | GET | `create` | Formulaire de création de compte. |
-| `/joueurs` | POST | `store` | Valide (`CreerJoueurRequest`) et crée le joueur. |
-| `/joueurs/{joueur}` | GET | `show` | Profil : ELO, évolution, nombre de parties et parties récentes. 404 si absent. |
-| `/joueurs/{joueur}/edit` | GET | `edit` | Formulaire de modification prérempli. |
-| `/joueurs/{joueur}` | PATCH | `update` | Valide (`ModifierJoueurRequest`) et modifie le profil. |
-| `/joueurs/{joueur}` | DELETE | `destroy` | Supprime le joueur, ou refuse s'il a des parties. |
+| `/` | GET | `JoueurController@index` | Accueil public : classement paginé des joueurs. |
+| `/joueurs` | GET | `JoueurController@index` | Classement paginé des joueurs (10 par page, ELO décroissant). |
+| `/joueurs/{joueur}` | GET | `JoueurController@show` | Profil public : ELO, évolution, nombre de parties et parties récentes. 404 si absent. |
+| `/joueurs/{joueur}/edit` | GET | `JoueurController@edit` | Formulaire de modification prérempli. Connexion et propriétaire requis. |
+| `/joueurs/{joueur}` | PATCH | `JoueurController@update` | Valide (`ModifierJoueurRequest`) et modifie le profil. Connexion et propriétaire requis. |
+| `/joueurs/{joueur}` | DELETE | `JoueurController@destroy` | Supprime le joueur, ou refuse s'il a des parties. Connexion et propriétaire requis. |
+| `/joueurs/{joueur}/image` | DELETE | `JoueurController@destroyImage` | Supprime la photo de profil. Connexion et propriétaire requis. |
+| `/inscription` | GET, POST | `InscriptionController` | Inscription avec confirmations et reCAPTCHA. Réservée aux personnes non connectées. |
+| `/connexion` | GET, POST | `AuthController` | Connexion, limitée à six tentatives par minute. Réservée aux personnes non connectées. |
+| `/deconnexion` | POST | `AuthController@logout` | Ferme la session. |
+| `/compte` | GET | `CompteController@show` | « Mon compte » : données et parties de la personne connectée. |
+| `/administration` | GET | `AdministrationController@index` | Liste des comptes, réservée au responsable (`EnsureManager`). |
 | `/recits` | GET | - | Page des récits utilisateur. |
 
 Les écritures passent par des formulaires `POST` avec `@csrf` (et `@method` pour `PATCH`/`DELETE`); aucune n'utilise `GET`. Le courriel n'est pas affiché sur le profil public. Chaque opération n'effectue qu'une seule écriture, donc aucune transaction n'est nécessaire.
 
-Les formulaires de modification et de suppression sont accessibles sans authentification dans cette démonstration locale du chapitre 7. Les droits du propriétaire devront être vérifiés avant toute mise en ligne publique, au chapitre 9.
+## Authentification et autorisation
+
+- `auth` exige une connexion et redirige sinon vers `/connexion`; `guest` redirige une personne déjà connectée vers l'accueil.
+- `EnsureManager` répond 403 à tout compte qui n'a pas le rôle responsable, même si l'adresse est saisie directement.
+- `UserPolicy` réserve la modification et la suppression d'un profil à son propriétaire. Un autre compte reçoit 403, même s'il est responsable. Le contrôleur vérifie cette règle avec `Gate::authorize()`; `@can` ne fait que cacher les boutons.
+- Le jeton reCAPTCHA est vérifié côté serveur avant la création du compte. La clé secrète reste dans `.env`, hors de Git.
 
 ## Schéma de la base
 
@@ -98,7 +119,7 @@ Les tables sont créées par les migrations de `database/migrations`, et non par
 
 | Table | Rôle | Clés étrangères (règle de suppression) |
 | --- | --- | --- |
-| `users` | Comptes des joueurs (`username`, `email`, `password`, `elo`). | - |
+| `users` | Comptes des joueurs (`username`, `email`, `password`, `elo`, `role`). | - |
 | `games` | Parties entre deux joueurs. | `black_player_id`, `white_player_id` → `users` (RESTRICT) |
 | `elo_histories` | Évolution de l'ELO d'un joueur. | `user_id` → `users` (CASCADE), `game_id` → `games` (SET NULL) |
 | `friendships` | Demandes d'amis et amitiés. | `user_id`, `friend_id` → `users` (CASCADE) |
@@ -116,11 +137,11 @@ Les récits sont aussi affichés sur la page `/recits`. Le récit 11 ajoute la s
    - Le nom d'utilisateur et le courriel sont obligatoires et uniques.
    - Le mot de passe est conservé uniquement sous forme hachée.
    - Un nouveau compte commence avec un ELO de 1200.
-3. En tant qu'utilisateur, je veux pouvoir me connecter à mon compte pour retrouver mon ELO et mon historique de parties.
+3. **Complété** - En tant qu'utilisateur, je veux pouvoir me connecter à mon compte pour retrouver mon ELO et mon historique de parties.
    - Un identifiant ou un mot de passe invalide affiche un message d'erreur, sans préciser lequel est faux.
    - Une connexion réussie ouvre une session et redirige vers l'accueil.
    - L'utilisateur connecté peut se déconnecter.
-4. En tant qu'utilisateur, je veux pouvoir modifier mon profil pour corriger mon nom d'utilisateur et mon courriel sans créer un nouveau compte.
+4. **Complété** - En tant qu'utilisateur, je veux pouvoir modifier mon profil pour corriger mon nom d'utilisateur et mon courriel sans créer un nouveau compte.
    - Le formulaire est prérempli avec les valeurs actuelles.
    - Le nom d'utilisateur et le courriel restent uniques après la modification.
    - Seul le propriétaire du profil peut le modifier.
@@ -136,7 +157,7 @@ Les récits sont aussi affichés sur la page `/recits`. Le récit 11 ajoute la s
 8. **Complété** - En tant qu'utilisateur, je veux pouvoir voir mon profil pour suivre mon évolution ELO et mes statistiques personnelles.
    - Le profil affiche l'ELO actuel et son évolution.
    - Le profil affiche le nombre de parties jouées.
-9. En tant qu'utilisateur, je veux pouvoir voir le profil des autres utilisateurs pour consulter leur ELO et leurs statistiques.
+9. **Complété** - En tant qu'utilisateur, je veux pouvoir voir le profil des autres utilisateurs pour consulter leur ELO et leurs statistiques.
    - Le profil d'un autre joueur est accessible sans pouvoir le modifier.
    - Un joueur inexistant affiche une erreur 404.
 10. En tant qu'utilisateur, je veux pouvoir voir l'historique de mes parties pour analyser mes performances et identifier mes erreurs.

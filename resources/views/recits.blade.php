@@ -23,7 +23,7 @@
             </ul>
         </li>
         <li>
-            En tant qu'utilisateur, je veux pouvoir me connecter à mon compte pour retrouver mon ELO et mon historique de parties.
+            <strong>{{ __('interface.completed') }}</strong> - En tant qu'utilisateur, je veux pouvoir me connecter à mon compte pour retrouver mon ELO et mon historique de parties.
             <ul>
                 <li>Un identifiant ou un mot de passe invalide affiche un message d'erreur, sans préciser lequel est faux.</li>
                 <li>Une connexion réussie ouvre une session et redirige vers l'accueil.</li>
@@ -31,7 +31,7 @@
             </ul>
         </li>
         <li>
-            En tant qu'utilisateur, je veux pouvoir modifier mon profil pour corriger mon nom d'utilisateur et mon courriel sans créer un nouveau compte.
+            <strong>{{ __('interface.completed') }}</strong> - En tant qu'utilisateur, je veux pouvoir modifier mon profil pour corriger mon nom d'utilisateur et mon courriel sans créer un nouveau compte.
             <ul>
                 <li>Le formulaire est prérempli avec les valeurs actuelles.</li>
                 <li>Le nom d'utilisateur et le courriel restent uniques après la modification.</li>
@@ -67,7 +67,7 @@
             </ul>
         </li>
         <li>
-            En tant qu'utilisateur, je veux pouvoir voir le profil des autres utilisateurs pour consulter leur ELO et leurs statistiques.
+            <strong>{{ __('interface.completed') }}</strong> - En tant qu'utilisateur, je veux pouvoir voir le profil des autres utilisateurs pour consulter leur ELO et leurs statistiques.
             <ul>
                 <li>Le profil d'un autre joueur est accessible sans pouvoir le modifier.</li>
                 <li>Un joueur inexistant affiche une erreur 404.</li>
