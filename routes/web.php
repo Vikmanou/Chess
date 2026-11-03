@@ -28,7 +28,7 @@ Route::post('/langue', function (Request $request) {
 })->name('locale.update');
 
 Route::delete('/joueurs/{joueur}/image', [JoueurController::class, 'destroyImage'])
-    ->name('joueurs.image.destroy');
+    ->middleware('auth')->name('joueurs.image.destroy');
 
 Route::get('/recherche/joueurs', RechercheJoueurController::class)
     ->name('recherche.joueurs');
@@ -54,4 +54,5 @@ Route::middleware(['auth', EnsureManager::class])->group(function () {
 });
 
 Route::resource('joueurs', JoueurController::class)
-    ->except(['create', 'store']);
+    ->except(['create', 'store'])
+    ->middlewareFor(['edit', 'update', 'destroy'], 'auth');

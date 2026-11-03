@@ -11,12 +11,16 @@
 <p>ELO : {{ $joueur->elo }}</p>
 <p>{{ __('interface.games_played', ['count' => $parties->whereNotNull('ended_at')->count()]) }}</p>
 
-<p><a href="{{ route('joueurs.edit', $joueur) }}">{{ __('interface.edit') }}</a></p>
-<form method="post" action="{{ route('joueurs.destroy', $joueur) }}">
-    @csrf
-    @method('DELETE')
-    <button type="submit">{{ __('interface.delete') }}</button>
-</form>
+@can('update', $joueur)
+    <p><a href="{{ route('joueurs.edit', $joueur) }}">{{ __('interface.edit') }}</a></p>
+@endcan
+@can('delete', $joueur)
+    <form method="post" action="{{ route('joueurs.destroy', $joueur) }}">
+        @csrf
+        @method('DELETE')
+        <button type="submit">{{ __('interface.delete') }}</button>
+    </form>
+@endcan
 
 <h2>{{ __('interface.elo_history') }}</h2>
 @forelse ($joueur->eloHistories as $historique)

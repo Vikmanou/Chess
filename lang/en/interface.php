@@ -60,4 +60,7 @@ return [
     'role_manager' => 'Manager',
     'administration' => 'Administration',
     'accounts' => 'Accounts',
+    'access_denied' => 'Access denied',
+    'access_denied_message' => 'You do not have permission to perform this action.',
+    'back_home' => 'Back to home',
 ];

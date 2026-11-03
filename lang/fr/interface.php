@@ -60,4 +60,7 @@ return [
     'role_manager' => 'Responsable',
     'administration' => 'Administration',
     'accounts' => 'Comptes',
+    'access_denied' => 'Accès refusé',
+    'access_denied_message' => 'Vous n’avez pas la permission d’effectuer cette action.',
+    'back_home' => 'Retour à l’accueil',
 ];

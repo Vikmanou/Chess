@@ -7,6 +7,7 @@ use App\Models\Game;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
 
@@ -39,11 +40,15 @@ class JoueurController extends Controller
 
     public function edit(User $joueur): View
     {
+        Gate::authorize('update', $joueur);
+
         return view('joueurs.edit', compact('joueur'));
     }
 
     public function update(ModifierJoueurRequest $request, User $joueur): RedirectResponse
     {
+        Gate::authorize('update', $joueur);
+
         $data = $request->safe()->except('image');
         $newPath = $request->file('image')?->store('joueurs', 'public');
         $oldPath = $joueur->image_path;
@@ -70,6 +75,8 @@ class JoueurController extends Controller
 
     public function destroy(User $joueur): RedirectResponse
     {
+        Gate::authorize('delete', $joueur);
+
         $aDesParties = Game::query()
             ->where('white_player_id', $joueur->id)
             ->orWhere('black_player_id', $joueur->id)
@@ -93,6 +100,8 @@ class JoueurController extends Controller
 
     public function destroyImage(User $joueur): RedirectResponse
     {
+        Gate::authorize('update', $joueur);
+
         $path = $joueur->image_path;
         $joueur->update(['image_path' => null]);
 
