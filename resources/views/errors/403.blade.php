@@ -1,7 +1,5 @@
 @extends('layouts.app')
 
-@section('title', __('interface.access_denied'))
-
 @section('content')
 <h1>{{ __('interface.access_denied') }}</h1>
 <p>{{ __('interface.access_denied_message') }}</p>

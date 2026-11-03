@@ -10,7 +10,7 @@ class AdministrationController extends Controller
     public function index(): View
     {
         return view('admin.index', [
-            'comptes' => User::query()->orderBy('username')->get(),
+            'comptes' => User::all(),
         ]);
     }
 }

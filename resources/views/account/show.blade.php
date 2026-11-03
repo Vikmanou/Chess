@@ -1,12 +1,9 @@
 @extends('layouts.app')
 
-@section('title', __('interface.account'))
-
 @section('content')
 <h1>{{ __('interface.account_title', ['username' => $user->username]) }}</h1>
 <p>{{ __('interface.email') }} : {{ $user->email }}</p>
 <p>ELO : {{ $user->elo }}</p>
-<p>{{ __('interface.role') }} : {{ __('interface.role_'.$user->role) }}</p>
 
 <h2>{{ __('interface.recent_games') }}</h2>
 @forelse ($parties as $partie)

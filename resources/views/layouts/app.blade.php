@@ -8,28 +8,25 @@
     @stack('scripts')
 </head>
 <body>
+    @auth
+        <a href="{{ route('account.show') }}">{{ __('interface.account') }}</a>
+        @if (auth()->user()?->role === \App\Models\User::ROLE_MANAGER)
+            <a href="{{ route('admin.index') }}">{{ __('interface.administration') }}</a>
+        @endif
+        <form method="post" action="{{ route('logout') }}">
+            @csrf
+            <button type="submit">{{ __('interface.logout') }}</button>
+        </form>
+    @else
+        <a href="{{ route('login') }}">{{ __('interface.login') }}</a>
+        <a href="{{ route('register') }}">{{ __('interface.register') }}</a>
+    @endauth
     <header>
         <nav aria-label="{{ __('interface.navigation') }}">
-            <a href="{{ route('home') }}">{{ __('interface.app_name') }}</a>
+            <a href="{{ url('/') }}">{{ __('interface.app_name') }}</a>
             <a href="{{ route('joueurs.index') }}">{{ __('interface.players') }}</a>
             <a href="{{ url('/recits') }}">{{ __('interface.stories') }}</a>
-            @auth
-                <a href="{{ route('account.show') }}">{{ __('interface.account') }}</a>
-            @endauth
-            @if (auth()->user()?->role === \App\Models\User::ROLE_MANAGER)
-                <a href="{{ route('admin.index') }}">{{ __('interface.administration') }}</a>
-            @endif
-            @guest
-                <a href="{{ route('login') }}">{{ __('interface.login') }}</a>
-                <a href="{{ route('register') }}">{{ __('interface.register') }}</a>
-            @endguest
         </nav>
-        @auth
-            <form method="post" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit">{{ __('interface.logout') }}</button>
-            </form>
-        @endauth
         <form class="locale-form" method="post" action="{{ route('locale.update') }}">
             @csrf
             <label for="locale">{{ __('interface.language') }}</label>

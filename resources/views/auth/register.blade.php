@@ -10,7 +10,7 @@
     <input id="username" name="username" type="text" value="{{ old('username') }}" required>
     @error('username') <p>{{ $message }}</p> @enderror
 
-    <label for="email">{{ __('interface.email') }}</label>
+    <label for="email">{{ __('interface.email_address') }}</label>
     <input id="email" name="email" type="email" value="{{ old('email') }}" required>
     @error('email') <p>{{ $message }}</p> @enderror
 
@@ -27,7 +27,7 @@
     <div class="g-recaptcha" data-sitekey="{{ config('services.recaptcha.site_key') }}"></div>
     @error('g-recaptcha-response') <p>{{ $message }}</p> @enderror
 
-    <button type="submit">{{ __('interface.create_account') }}</button>
+    <button type="submit">{{ __('interface.register_submit') }}</button>
 </form>
 @endsection
 
