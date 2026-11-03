@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             'username' => 'MagnusFan21',
             'email' => 'magnus@example.test',
             'elo' => 2150,
+            'role' => User::ROLE_MANAGER,
         ]);
 
         $joueurs = User::factory()->count(14)->create();
