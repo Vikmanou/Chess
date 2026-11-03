@@ -5,14 +5,10 @@
 <p>{{ __('interface.email') }} : {{ $user->email }}</p>
 <p>ELO : {{ $user->elo }}</p>
 
-<h2>{{ __('interface.recent_games') }}</h2>
-@forelse ($parties as $partie)
-    <article>
-        <h3>{{ __('interface.game_players', ['white' => $partie->whitePlayer->username, 'black' => $partie->blackPlayer->username]) }}</h3>
-        <p>{{ __('interface.game_start', ['date' => $partie->started_at]) }}</p>
-        <p>{{ __('interface.game_end', ['date' => $partie->ended_at ?? __('interface.in_progress')]) }}</p>
-    </article>
+<h2>{{ __('interface.elo_history') }}</h2>
+@forelse ($historiques as $historique)
+    <p>{{ $historique->created_at }} : {{ $historique->elo_before }} → {{ $historique->elo_after }}</p>
 @empty
-    <p>{{ __('interface.no_games') }}</p>
+    <p>{{ __('interface.no_elo_history') }}</p>
 @endforelse
 @endsection

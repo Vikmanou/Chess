@@ -79,12 +79,7 @@ Pour arrêter phpMyAdmin : `docker rm -f pma`.
 
 `DatabaseSeeder` crée 16 joueurs : `MagnusFan21`, 14 adversaires et `NouveauJoueur`. Chacun des 14 adversaires a une partie terminée contre `MagnusFan21`, avec un historique dont l'ELO final correspond à son ELO actuel. `MagnusFan21` a aussi une partie en cours. Le cas limite est `NouveauJoueur` : il n'a ni historique ni partie et peut donc être supprimé par son propriétaire, comme tout autre joueur sans partie. Tous les comptes partagent le mot de passe de démonstration `password`.
 
-| Compte | Courriel | Rôle |
-| --- | --- | --- |
-| `MagnusFan21` | `magnus@example.test` | Responsable (`manager`) |
-| `NouveauJoueur` | `nouveau@example.test` | Membre (`member`) |
-
-Un compte créé par l'inscription reçoit toujours le rôle `member`. La colonne `role` n'est pas dans `$fillable` et le formulaire ne propose aucun choix de rôle.
+Tous les comptes ont le rôle `member`, y compris ceux créés par l'inscription. La colonne `role` n'est pas dans `$fillable` et le formulaire ne propose aucun choix de rôle. Pour obtenir un responsable, modifier la colonne `role` du compte de test à la valeur `manager` dans phpMyAdmin.
 
 ## Routes principales
 
@@ -100,7 +95,7 @@ Un compte créé par l'inscription reçoit toujours le rôle `member`. La colonn
 | `/inscription` | GET, POST | `InscriptionController` | Inscription avec confirmations et reCAPTCHA. Réservée aux personnes non connectées. |
 | `/connexion` | GET, POST | `AuthController` | Connexion, limitée à six tentatives par minute. Réservée aux personnes non connectées. |
 | `/deconnexion` | POST | `AuthController@logout` | Ferme la session. |
-| `/compte` | GET | `CompteController@show` | « Mon compte » : données et parties de la personne connectée. |
+| `/compte` | GET | `CompteController@show` | « Mon compte » : données et évolution de l'ELO de la personne connectée. |
 | `/administration` | GET | `AdministrationController@index` | Liste des comptes, réservée au responsable (`EnsureManager`). |
 | `/recits` | GET | - | Page des récits utilisateur. |
 
