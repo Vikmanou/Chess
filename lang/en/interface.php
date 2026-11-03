@@ -20,7 +20,6 @@ return [
     'image_help' => 'JPEG, PNG or WebP, up to 2,048 KiB. The current picture is kept if no new file is selected.',
     'image_alt' => 'Profile picture of :username',
     'delete_image' => 'Delete picture',
-    'player_created' => 'Player created.',
     'profile_updated' => 'Profile updated.',
     'player_deleted' => 'Player deleted.',
     'player_has_games' => 'A player with games cannot be deleted.',
@@ -46,4 +45,10 @@ return [
     'search_invalid' => 'Check the search term (2 to 50 characters) and ELO range.',
     'search_player' => ':username, ELO: :elo',
     'completed' => 'Completed',
+    'login' => 'Log in',
+    'register' => 'Sign up',
+    'logout' => 'Log out',
+    'email_confirmation' => 'Confirm email',
+    'password_confirmation' => 'Confirm password',
+    'invalid_credentials' => 'Invalid credentials.',
 ];

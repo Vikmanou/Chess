@@ -7,12 +7,6 @@
 <input id="email" name="email" value="{{ old('email', $joueur?->email) }}">
 @error('email') <p>{{ $message }}</p> @enderror
 
-@if ($joueur === null)
-    <label for="password">{{ __('interface.password') }}</label>
-    <input id="password" name="password" type="password">
-    @error('password') <p>{{ $message }}</p> @enderror
-@endif
-
 <label for="image">{{ __('interface.image') }}</label>
 <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="image-help">
 <p id="image-help">{{ __('interface.image_help') }}</p>

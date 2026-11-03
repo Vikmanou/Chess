@@ -12,9 +12,18 @@
         <nav aria-label="{{ __('interface.navigation') }}">
             <a href="{{ url('/') }}">{{ __('interface.app_name') }}</a>
             <a href="{{ route('joueurs.index') }}">{{ __('interface.players') }}</a>
-            <a href="{{ route('joueurs.create') }}">{{ __('interface.create_account') }}</a>
             <a href="{{ url('/recits') }}">{{ __('interface.stories') }}</a>
+            @guest
+                <a href="{{ route('login') }}">{{ __('interface.login') }}</a>
+                <a href="{{ route('register') }}">{{ __('interface.register') }}</a>
+            @endguest
         </nav>
+        @auth
+            <form method="post" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit">{{ __('interface.logout') }}</button>
+            </form>
+        @endauth
         <form class="locale-form" method="post" action="{{ route('locale.update') }}">
             @csrf
             <label for="locale">{{ __('interface.language') }}</label>

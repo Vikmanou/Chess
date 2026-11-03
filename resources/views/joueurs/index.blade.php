@@ -5,7 +5,6 @@
 @section('content')
 
 <h1>{{ __('interface.leaderboard') }}</h1>
-<p><a href="{{ route('joueurs.create') }}">{{ __('interface.create_account') }}</a></p>
 
 <section class="search" aria-labelledby="search-label">
     <label id="search-label" for="search">{{ __('interface.search') }}</label>

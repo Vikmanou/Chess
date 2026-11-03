@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\CreerJoueurRequest;
 use App\Http\Requests\ModifierJoueurRequest;
 use App\Models\Game;
 use App\Models\User;
@@ -21,32 +20,6 @@ class JoueurController extends Controller
             ->paginate(10);
 
         return view('joueurs.index', compact('joueurs'));
-    }
-
-    public function create(): View
-    {
-        return view('joueurs.create');
-    }
-
-    public function store(CreerJoueurRequest $request): RedirectResponse
-    {
-        $data = $request->safe()->except('image');
-        $path = $request->file('image')?->store('joueurs', 'public');
-
-        try {
-            $joueur = User::create([
-                ...$data,
-                'image_path' => $path,
-            ]);
-        } catch (Throwable $exception) {
-            if ($path) {
-                Storage::disk('public')->delete($path);
-            }
-            throw $exception;
-        }
-
-        return redirect()->route('joueurs.show', $joueur)
-            ->with('status', __('interface.player_created'));
     }
 
     public function show(User $joueur): View

@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\InscriptionController;
 use App\Http\Controllers\JoueurController;
 use App\Http\Controllers\RechercheJoueurController;
 use Illuminate\Http\Request;
@@ -30,4 +32,17 @@ Route::delete('/joueurs/{joueur}/image', [JoueurController::class, 'destroyImage
 Route::get('/recherche/joueurs', RechercheJoueurController::class)
     ->name('recherche.joueurs');
 
-Route::resource('joueurs', JoueurController::class);
+Route::get('/inscription', [InscriptionController::class, 'create'])
+    ->middleware('guest')->name('register');
+Route::post('/inscription', [InscriptionController::class, 'store'])
+    ->middleware('guest')->name('register.store');
+
+Route::get('/connexion', [AuthController::class, 'create'])
+    ->middleware('guest')->name('login');
+Route::post('/connexion', [AuthController::class, 'login'])
+    ->middleware(['guest', 'throttle:6,1'])->name('login.store');
+Route::post('/deconnexion', [AuthController::class, 'logout'])
+    ->middleware('auth')->name('logout');
+
+Route::resource('joueurs', JoueurController::class)
+    ->except(['create', 'store']);

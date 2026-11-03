@@ -20,7 +20,6 @@ return [
     'image_help' => 'JPEG, PNG ou WebP, 2 048 Kio maximum. Sans nouveau fichier, la photo actuelle est conservée.',
     'image_alt' => 'Photo de profil de :username',
     'delete_image' => 'Supprimer la photo',
-    'player_created' => 'Joueur créé.',
     'profile_updated' => 'Profil modifié.',
     'player_deleted' => 'Joueur supprimé.',
     'player_has_games' => 'Un joueur ayant des parties ne peut pas être supprimé.',
@@ -46,4 +45,10 @@ return [
     'search_invalid' => 'Vérifiez le terme (2 à 50 caractères) et la plage d’ELO.',
     'search_player' => ':username, ELO : :elo',
     'completed' => 'Complété',
+    'login' => 'Connexion',
+    'register' => 'Inscription',
+    'logout' => 'Se déconnecter',
+    'email_confirmation' => 'Confirmer le courriel',
+    'password_confirmation' => 'Confirmer le mot de passe',
+    'invalid_credentials' => 'Identifiants invalides.',
 ];
