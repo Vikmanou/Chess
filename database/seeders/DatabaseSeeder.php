@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\EloHistory;
+use App\Models\Favorite;
 use App\Models\Game;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -43,6 +44,12 @@ class DatabaseSeeder extends Seeder
         Game::factory()->enCours()->create([
             'white_player_id' => $magnus->id,
             'black_player_id' => $joueurs->first()->id,
+        ]);
+
+        Favorite::factory()->create([
+            'user_id' => $magnus->id,
+            'game_id' => $partie->id,
+            'note' => 'wow',
         ]);
 
         User::factory()->create([

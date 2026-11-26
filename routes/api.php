@@ -1,0 +1,26 @@
+<?php
+
+use App\Http\Controllers\Api\FavoriteController;
+use App\Http\Controllers\Api\JoueurController;
+use App\Http\Controllers\Api\SessionTokenController;
+use Illuminate\Support\Facades\Route;
+
+Route::post('login', [SessionTokenController::class, 'store'])
+    ->middleware('throttle:6,1');
+
+Route::post('logout', [SessionTokenController::class, 'destroy'])
+    ->middleware('auth:sanctum');
+
+Route::apiResource('joueurs', JoueurController::class)
+    ->names('api.joueurs')
+    ->only(['index', 'show']);
+
+Route::apiResource('favorites', FavoriteController::class)
+    ->names('api.favorites')
+    ->only(['index', 'show']);
+
+Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
+    Route::apiResource('favorites', FavoriteController::class)
+        ->names('api.favorites')
+        ->only(['store', 'update', 'destroy']);
+});
