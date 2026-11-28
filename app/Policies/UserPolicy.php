@@ -36,7 +36,7 @@ class UserPolicy
      */
     public function update(User $user, User $model): bool
     {
-        return $model->id === $user->id;
+        return $model->id === $user->id || $user->role === User::ROLE_MANAGER;
     }
 
     /**
@@ -44,7 +44,7 @@ class UserPolicy
      */
     public function delete(User $user, User $model): bool
     {
-        return $this->update($user, $model);
+        return $model->id === $user->id;
     }
 
     /**
