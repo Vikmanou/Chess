@@ -20,6 +20,10 @@ Route::apiResource('favorites', FavoriteController::class)
     ->only(['index', 'show']);
 
 Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
+    Route::apiResource('joueurs', JoueurController::class)
+        ->names('api.joueurs')
+        ->only(['update']);
+
     Route::apiResource('favorites', FavoriteController::class)
         ->names('api.favorites')
         ->only(['store', 'update', 'destroy']);

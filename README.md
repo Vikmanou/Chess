@@ -6,9 +6,9 @@ Depuis le chapitre 6, l'application est reconstruite avec Laravel 12 (PHP 8.2) d
 
 Depuis le chapitre 7, la ressource des joueurs est reconstruite avec Eloquent, un contrôleur de ressource et Blade : classement paginé, profil, création, modification et suppression.
 
-Depuis le chapitre 9, l'application gère les comptes : inscription protégée par reCAPTCHA v2, connexion, déconnexion, page « Mon compte », section réservée au responsable et modification d'un profil réservée à son propriétaire.
+Depuis le chapitre 9, l'application gère les comptes : inscription protégée par reCAPTCHA v2, connexion, déconnexion, page « Mon compte », section réservée au responsable et modification d'un profil réservée à son propriétaire ou au responsable.
 
-Depuis le chapitre 11, l'application expose une API HTTP/JSON sous `/api` : connexion par jeton Sanctum, liste des joueurs et CRUD complet des parties favorites. Cette API est destinée à l'application mobile du cours 420-5J6.
+Depuis le chapitre 11, l'application expose une API HTTP/JSON sous `/api` : connexion par jeton Sanctum, liste des joueurs, modification du nom et du courriel d'un compte par son propriétaire ou par le responsable et CRUD complet des parties favorites. Cette API est destinée à l'application mobile du cours 420-5J6.
 
 ## Prérequis
 
@@ -81,9 +81,9 @@ Pour arrêter phpMyAdmin : `docker rm -f pma`.
 
 ## Données de démonstration
 
-`DatabaseSeeder` crée 16 joueurs : `MagnusFan21`, 14 adversaires et `NouveauJoueur`. Chacun des 14 adversaires a une partie terminée contre `MagnusFan21` avec un historique de l'ELO final correspond à son ELO actuel. `MagnusFan21` a aussi une partie en cours et une partie favorite. Le cas limite est `NouveauJoueur` : il n'a ni historique ni partie et peut donc être supprimé par son propriétaire, comme tout autre joueur sans partie. Tous les comptes partagent le mot de passe de démonstration `password`.
+`DatabaseSeeder` crée 16 joueurs : `MagnusFan21`, 14 adversaires et `NouveauJoueur`. Chacun des 14 adversaires a une partie terminée contre `MagnusFan21` avec un historique de l'ELO final correspond à son ELO actuel. `MagnusFan21` a aussi une partie en cours et une partie favorite. Le cas limite est `NouveauJoueur` : il n'a ni historique ni partie et peut donc être supprimé par son propriétaire, comme tout autre joueur sans partie. Tous ces comptes partagent le mot de passe de démonstration `password`.
 
-`MagnusFan21` (`magnus@example.test`) a le rôle responsable (`manager`). Tous les autres comptes ont le rôle `member`, y compris ceux créés par l'inscription. La colonne `role` n'est pas dans `$fillable` et le formulaire ne propose aucun choix de rôle.
+`DatabaseSeeder` crée aussi le compte `admin` (`admin@admin.admin`, mot de passe `admin`), qui a le rôle responsable (`manager`). Tous les autres comptes, dont `MagnusFan21`, ont le rôle `member`, y compris ceux créés par l'inscription. La colonne `role` n'est pas dans `$fillable` et le formulaire ne propose aucun choix de rôle.
 
 ## Routes principales
 
@@ -92,10 +92,10 @@ Pour arrêter phpMyAdmin : `docker rm -f pma`.
 | `/` | GET | `JoueurController@index` | Accueil public : classement paginé des joueurs. |
 | `/joueurs` | GET | `JoueurController@index` | Classement paginé des joueurs (10 par page, ELO décroissant). |
 | `/joueurs/{joueur}` | GET | `JoueurController@show` | Profil public : ELO, évolution, nombre de parties et parties récentes. 404 si absent. |
-| `/joueurs/{joueur}/edit` | GET | `JoueurController@edit` | Formulaire de modification prérempli. Connexion et propriétaire requis. |
-| `/joueurs/{joueur}` | PATCH | `JoueurController@update` | Valide (`ModifierJoueurRequest`) et modifie le profil. Connexion et propriétaire requis. |
+| `/joueurs/{joueur}/edit` | GET | `JoueurController@edit` | Formulaire de modification prérempli. Connexion et propriétaire ou responsable requis. |
+| `/joueurs/{joueur}` | PATCH | `JoueurController@update` | Valide (`ModifierJoueurRequest`) et modifie le profil. Connexion et propriétaire ou responsable requis. |
 | `/joueurs/{joueur}` | DELETE | `JoueurController@destroy` | Supprime le joueur, ou refuse s'il a des parties. Connexion et propriétaire requis. |
-| `/joueurs/{joueur}/image` | DELETE | `JoueurController@destroyImage` | Supprime la photo de profil. Connexion et propriétaire requis. |
+| `/joueurs/{joueur}/image` | DELETE | `JoueurController@destroyImage` | Supprime la photo de profil. Connexion et propriétaire ou responsable requis. |
 | `/inscription` | GET, POST | `InscriptionController` | Inscription avec confirmations et reCAPTCHA. Réservée aux personnes non connectées. |
 | `/connexion` | GET, POST | `AuthController` | Connexion, limitée à six tentatives par minute. Réservée aux personnes non connectées. |
 | `/deconnexion` | POST | `AuthController@logout` | Ferme la session. |
@@ -115,6 +115,7 @@ Les écritures passent par des formulaires `POST` avec `@csrf` (et `@method` pou
 | `POST /api/logout` | Jeton Bearer | Sanctum | 204 ou 401 |
 | `GET /api/joueurs` | `page` facultatif | Public | 200, avec `data`, `links` et `meta` |
 | `GET /api/joueurs/{joueur}` | Identifiant dans l'URL | Public | 200 ou 404 |
+| `PUT /api/joueurs/{joueur}` | `username` et `email` facultatifs | Sanctum, propriétaire ou responsable | 200, 401, 403, 404, 422 ou 429 |
 | `GET /api/favorites` | `page` facultatif | Public | 200, avec `data`, `links` et `meta` |
 | `GET /api/favorites/{favorite}` | Identifiant dans l'URL | Public | 200 ou 404 |
 | `POST /api/favorites` | `game_id`; `note` facultatif | Sanctum et permission de création | 201, 401, 403, 422 ou 429 |
@@ -176,7 +177,7 @@ Exemple de reponse `POST /api/favorites` (201) :
 
 - `auth` exige une connexion et redirige sinon vers `/connexion`; `guest` redirige une personne déjà connectée vers l'accueil.
 - `EnsureManager` répond 403 à tout compte qui n'a pas le rôle responsable, même si l'adresse est saisie directement.
-- `UserPolicy` réserve la modification et la suppression d'un profil à son propriétaire. Un autre compte reçoit 403, même s'il est responsable. Le contrôleur vérifie cette règle avec `Gate::authorize()`; `@can` ne fait que cacher les boutons.
+- `UserPolicy` réserve la modification d'un profil à son propriétaire ou au responsable, et la suppression à son propriétaire. Un autre compte reçoit 403. Le contrôleur vérifie cette règle avec `Gate::authorize()`; `@can` ne fait que cacher les boutons.
 - `auth:sanctum` protege les ecritures de l'API.
 - Le jeton reCAPTCHA est vérifié côté serveur avant la création du compte. La clé secrète reste dans `.env`, hors de Git.
 
@@ -212,7 +213,7 @@ Les récits sont aussi affichés sur la page `/recits`. Le récit 11 ajoute la s
 4. **Complété** - En tant qu'utilisateur, je veux pouvoir modifier mon profil pour corriger mon nom d'utilisateur et mon courriel sans créer un nouveau compte.
    - Le formulaire est prérempli avec les valeurs actuelles.
    - Le nom d'utilisateur et le courriel restent uniques après la modification.
-   - Seul le propriétaire du profil peut le modifier.
+   - Seul le propriétaire du profil ou le responsable peut le modifier.
 5. En tant qu'utilisateur, je veux pouvoir choisir la difficulté du bot pour m'entraîner à mon niveau et progresser graduellement.
    - Plusieurs niveaux de difficulté sont proposés avant la partie.
    - Le niveau choisi détermine l'ELO du bot pour la partie.
