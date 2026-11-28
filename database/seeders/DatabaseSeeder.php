@@ -22,7 +22,6 @@ class DatabaseSeeder extends Seeder
             'username' => 'MagnusFan21',
             'email' => 'magnus@example.test',
             'elo' => 2150,
-            'role' => User::ROLE_MANAGER,
         ]);
 
         $joueurs = User::factory()->count(14)->create();
@@ -56,6 +55,13 @@ class DatabaseSeeder extends Seeder
             'username' => 'NouveauJoueur',
             'email' => 'nouveau@example.test',
             'elo' => 1200,
+        ]);
+
+        User::factory()->create([
+            'username' => 'admin',
+            'email' => 'admin@admin.admin',
+            'password' => 'admin',
+            'role' => User::ROLE_MANAGER,
         ]);
     }
 }
