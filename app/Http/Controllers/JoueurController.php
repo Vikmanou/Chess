@@ -49,8 +49,9 @@ class JoueurController extends Controller
     {
         Gate::authorize('update', $joueur);
 
+        $uploadDisk = (string) config('filesystems.uploads', 'public');
         $data = $request->safe()->except('image');
-        $newPath = $request->file('image')?->store('joueurs', 'public');
+        $newPath = $request->file('image')?->store('joueurs', $uploadDisk);
         $oldPath = $joueur->image_path;
 
         try {
@@ -60,13 +61,13 @@ class JoueurController extends Controller
             ]);
         } catch (Throwable $exception) {
             if ($newPath) {
-                Storage::disk('public')->delete($newPath);
+                Storage::disk($uploadDisk)->delete($newPath);
             }
             throw $exception;
         }
 
         if ($newPath && $oldPath) {
-            Storage::disk('public')->delete($oldPath);
+            Storage::disk($uploadDisk)->delete($oldPath);
         }
 
         return redirect()->route('joueurs.show', $joueur)
@@ -87,11 +88,12 @@ class JoueurController extends Controller
                 ->with('status', __('interface.player_has_games'));
         }
 
+        $uploadDisk = (string) config('filesystems.uploads', 'public');
         $path = $joueur->image_path;
         $joueur->delete();
 
         if ($path) {
-            Storage::disk('public')->delete($path);
+            Storage::disk($uploadDisk)->delete($path);
         }
 
         return redirect()->route('joueurs.index')
@@ -102,11 +104,12 @@ class JoueurController extends Controller
     {
         Gate::authorize('update', $joueur);
 
+        $uploadDisk = (string) config('filesystems.uploads', 'public');
         $path = $joueur->image_path;
         $joueur->update(['image_path' => null]);
 
         if ($path) {
-            Storage::disk('public')->delete($path);
+            Storage::disk($uploadDisk)->delete($path);
         }
 
         return redirect()->route('joueurs.edit', $joueur)

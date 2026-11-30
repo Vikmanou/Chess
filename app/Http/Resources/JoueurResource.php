@@ -15,7 +15,7 @@ class JoueurResource extends JsonResource
             'username' => $this->username,
             'elo' => $this->elo,
             'image_url' => $this->image_path
-                ? Storage::disk('public')->url($this->image_path)
+                ? Storage::disk(config('filesystems.uploads'))->url($this->image_path)
                 : null,
             'created_at' => $this->created_at?->toISOString(),
         ];
