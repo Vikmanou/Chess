@@ -24,6 +24,24 @@ class JoueurApiTest extends TestCase
             ->assertJsonStructure(['links', 'meta']);
     }
 
+    public function test_un_visiteur_peut_creer_un_compte(): void
+    {
+        $this->postJson('/api/joueurs', [
+            'username' => 'Nouveau',
+            'email' => 'nouveau@example.test',
+            'password' => 'motdepasse',
+        ])->assertCreated()->assertJsonPath('data.username', 'Nouveau');
+
+        $this->assertDatabaseHas('users', ['email' => 'nouveau@example.test']);
+    }
+
+    public function test_une_creation_de_compte_invalide_retourne_422(): void
+    {
+        $this->postJson('/api/joueurs', [])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['username', 'email', 'password']);
+    }
+
     public function test_un_joueur_absent_retourne_404(): void
     {
         $this->getJson('/api/joueurs/999')

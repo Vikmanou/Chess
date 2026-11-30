@@ -15,6 +15,11 @@ Route::apiResource('joueurs', JoueurController::class)
     ->names('api.joueurs')
     ->only(['index', 'show']);
 
+Route::apiResource('joueurs', JoueurController::class)
+    ->names('api.joueurs')
+    ->only(['store'])
+    ->middleware('throttle:6,1');
+
 Route::apiResource('favorites', FavoriteController::class)
     ->names('api.favorites')
     ->only(['index', 'show']);
