@@ -6,7 +6,7 @@
 
 <h1>{{ $joueur->username }}</h1>
 @if ($joueur->image_path)
-    <img class="profile-image" src="{{ Storage::disk('public')->url($joueur->image_path) }}" alt="{{ __('interface.image_alt', ['username' => $joueur->username]) }}">
+    <img class="profile-image" src="{{ Storage::disk(config('filesystems.uploads'))->url($joueur->image_path) }}" alt="{{ __('interface.image_alt', ['username' => $joueur->username]) }}">
 @endif
 <p>ELO : {{ $joueur->elo }}</p>
 <p>{{ __('interface.games_played', ['count' => $parties->whereNotNull('ended_at')->count()]) }}</p>

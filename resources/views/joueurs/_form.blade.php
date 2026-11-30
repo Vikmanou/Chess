@@ -13,7 +13,7 @@
 @error('image') <p>{{ $message }}</p> @enderror
 
 @if ($joueur?->image_path)
-    <img class="profile-image" src="{{ Storage::disk('public')->url($joueur->image_path) }}" alt="{{ __('interface.image_alt', ['username' => $joueur->username]) }}">
+    <img class="profile-image" src="{{ Storage::disk(config('filesystems.uploads'))->url($joueur->image_path) }}" alt="{{ __('interface.image_alt', ['username' => $joueur->username]) }}">
     <button type="submit" form="delete-image"><span aria-hidden="true">🗑</span> {{ __('interface.delete_image') }}</button>
 @endif
 
