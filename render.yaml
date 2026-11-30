@@ -16,6 +16,8 @@ services:
         sync: false
       - key: APP_LOCALE
         value: fr
+      - key: APP_DEBUG
+        value: false
       - key: LOG_LEVEL
         value: warning
       - key: DB_CONNECTION
