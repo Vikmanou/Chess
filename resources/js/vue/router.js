@@ -4,10 +4,10 @@ import JoueurDetail from './pages/JoueurDetail.vue';
 import NotFound from './pages/NotFound.vue';
 
 export default createRouter({
-    history: createWebHistory('/app/'),
+    history: createWebHistory('/'),
     routes: [
         { path: '/', name: 'joueurs', component: JoueurList },
-        { path: '/joueurs/:id', name: 'joueur', component: JoueurDetail },
+        { path: '/joueur/:id', name: 'joueur', component: JoueurDetail },
         { path: '/:pathMatch(.*)*', component: NotFound },
     ],
 });

@@ -1,8 +1,20 @@
 body {
-    max-width: 55rem;
+    max-width: 40rem;
+    margin: 0 auto;
     padding: 1rem;
+    background: #f4f4f5;
     font-family: Arial, sans-serif;
     line-height: 1.5;
+}
+
+main {
+    background: #fff;
+    border-radius: 0.5rem;
+    padding: 1rem;
+}
+
+a {
+    color: #1d4ed8;
 }
 
 header {
