@@ -13,6 +13,10 @@ use Illuminate\Validation\Rule;
 
 Route::get('/', [JoueurController::class, 'index'])->name('home');
 
+Route::view('/app/{path?}', 'spa')
+    ->where('path', '.*')
+    ->name('spa');
+
 Route::get('/recits', function () {
     return view('recits');
 });
