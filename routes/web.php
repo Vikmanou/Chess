@@ -11,9 +11,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\Rule;
 
-Route::view('/{path?}', 'spa')
-    ->where('path', '(joueur/[0-9]+)?')
-    ->name('home');
+Route::get('/', [JoueurController::class, 'index'])->name('home');
+
+Route::view('/app/{path?}', 'spa')
+    ->where('path', '.*')
+    ->name('spa');
 
 Route::get('/recits', function () {
     return view('recits');

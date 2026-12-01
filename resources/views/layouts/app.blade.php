@@ -9,7 +9,7 @@
 </head>
 <body>
     @auth
-        <a href="{{ route('account.show') }}">{{ __('interface.account') }}</a>
+        <a href="{{ route('joueurs.show', auth()->user()) }}">{{ __('interface.account') }}</a>
         @if (auth()->user()?->role === \App\Models\User::ROLE_MANAGER)
             <a href="{{ route('admin.index') }}">{{ __('interface.administration') }}</a>
         @endif
