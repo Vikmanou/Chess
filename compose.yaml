@@ -27,5 +27,14 @@ services:
       timeout: 5s
       retries: 20
 
+  node:
+    image: node:26-alpine
+    profiles: ['frontend']
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    ports:
+      - '5173:5173'
+
 volumes:
   laravel_mysql_data:
